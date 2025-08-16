@@ -5,6 +5,30 @@ import { MapPin, MoreVertical, Edit, Trash2, ExternalLink, Calendar } from "luci
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Trip } from "@shared/schema";
 
+// Helper function to format dates based on precision
+function formatDateWithPrecision(dateStr: string | null, precision: string | null): string {
+  if (!dateStr) return "";
+  
+  switch (precision) {
+    case "year":
+      return dateStr; // Already just a year
+    case "month-year":
+      return dateStr; // Already formatted as "January 2024" or "01/2024"
+    case "full":
+    default:
+      // Try to format full dates nicely
+      const date = new Date(dateStr);
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleDateString(undefined, { 
+          year: 'numeric', 
+          month: 'short', 
+          day: 'numeric' 
+        });
+      }
+      return dateStr; // Fallback to original string
+  }
+}
+
 interface TripCardProps {
   trip: Trip;
   onEdit: (trip: Trip) => void;
@@ -97,8 +121,8 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
               <Calendar className="w-4 h-4 mr-2 text-slate-400 flex-shrink-0" />
               <span className="text-slate-500 text-xs truncate">
                 {trip.startDate && trip.endDate 
-                  ? `${trip.startDate} - ${trip.endDate}`
-                  : trip.startDate || trip.endDate}
+                  ? `${formatDateWithPrecision(trip.startDate, trip.startDatePrecision)} - ${formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}`
+                  : formatDateWithPrecision(trip.startDate, trip.startDatePrecision) || formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}
               </span>
             </div>
           )}

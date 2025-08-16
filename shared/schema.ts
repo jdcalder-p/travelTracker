@@ -47,6 +47,8 @@ export const trips = pgTable("trips", {
   status: varchar("status", { length: 20 }).notNull(), // Past, Upcoming, Planned
   startDate: text("start_date"), // Flexible date format storage (original input)
   endDate: text("end_date"), // Flexible date format storage (original input)
+  startDatePrecision: varchar("start_date_precision", { length: 20 }), // "full", "month-year", or "year"
+  endDatePrecision: varchar("end_date_precision", { length: 20 }), // "full", "month-year", or "year"
   startDateNormalized: timestamp("start_date_normalized"), // Normalized date for sorting/filtering
   endDateNormalized: timestamp("end_date_normalized"), // Normalized date for sorting/filtering
   createdAt: timestamp("created_at").defaultNow(),
@@ -63,11 +65,15 @@ export const insertTripSchema = createInsertSchema(trips).pick({
   status: true,
   startDate: true,
   endDate: true,
+  startDatePrecision: true,
+  endDatePrecision: true,
 }).extend({
   status: z.enum(["Past", "Upcoming", "Planned"]),
   state: z.string().optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
+  startDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
+  endDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
 });
 
 export const updateTripSchema = insertTripSchema.partial();

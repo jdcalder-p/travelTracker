@@ -3,16 +3,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
+export type DatePrecision = "full" | "month-year" | "year";
+
+export interface DateValue {
+  value: string;
+  precision: DatePrecision;
+}
+
 interface FlexibleDateInputProps {
   label: string;
   value?: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, precision: DatePrecision) => void;
   placeholder?: string;
   className?: string;
 }
 
 // Helper function to parse and normalize various date formats
-function parseFlexibleDate(input: string): { isValid: boolean; normalized?: Date; display: string } {
+function parseFlexibleDate(input: string): { isValid: boolean; normalized?: Date; display: string; precision?: DatePrecision } {
   if (!input.trim()) {
     return { isValid: true, display: "" };
   }
@@ -28,7 +35,8 @@ function parseFlexibleDate(input: string): { isValid: boolean; normalized?: Date
       return {
         isValid: true,
         normalized: new Date(year, 0, 1), // January 1st of that year
-        display: trimmed
+        display: trimmed,
+        precision: "year"
       };
     }
   }
@@ -73,7 +81,8 @@ function parseFlexibleDate(input: string): { isValid: boolean; normalized?: Date
         return {
           isValid: true,
           normalized: new Date(year, month, 1),
-          display: trimmed
+          display: trimmed,
+          precision: "month-year"
         };
       }
     }
@@ -92,7 +101,8 @@ function parseFlexibleDate(input: string): { isValid: boolean; normalized?: Date
     return {
       isValid: true,
       normalized: dateAttempt,
-      display: trimmed
+      display: trimmed,
+      precision: "full"
     };
   }
   
@@ -123,7 +133,8 @@ export function FlexibleDateInput({
     setIsValid(parseResult.isValid);
     
     // Always call onChange to update the parent, even if invalid
-    onChange(newValue);
+    // Default to "full" precision if we can't determine it
+    onChange(newValue, parseResult.precision || "full");
   };
 
   const parseResult = parseFlexibleDate(inputValue);

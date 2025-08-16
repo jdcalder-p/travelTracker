@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CountrySelect } from "./CountrySelect";
 import { StateSelect } from "./StateSelect";
-import { FlexibleDateInput } from "./FlexibleDateInput";
+import { FlexibleDateInput, type DatePrecision } from "./FlexibleDateInput";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertTripSchema, type InsertTrip, type Trip } from "@shared/schema";
@@ -29,6 +29,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
   const [state, setState] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [startDatePrecision, setStartDatePrecision] = useState<DatePrecision>("full");
+  const [endDatePrecision, setEndDatePrecision] = useState<DatePrecision>("full");
 
   const {
     register,
@@ -70,6 +72,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setState("");
       setStartDate("");
       setEndDate("");
+      setStartDatePrecision("full");
+      setEndDatePrecision("full");
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -146,6 +150,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setState(trip.state || "");
       setStartDate(trip.startDate || "");
       setEndDate(trip.endDate || "");
+      setStartDatePrecision(trip.startDatePrecision || "full");
+      setEndDatePrecision(trip.endDatePrecision || "full");
     } else {
       reset();
       setCountry("");
@@ -153,6 +159,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setState("");
       setStartDate("");
       setEndDate("");
+      setStartDatePrecision("full");
+      setEndDatePrecision("full");
     }
   }, [trip, setValue, reset]);
 
@@ -164,6 +172,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       state: countryCode === "US" ? state : undefined,
       startDate,
       endDate,
+      startDatePrecision,
+      endDatePrecision,
     };
 
     if (trip) {
@@ -191,14 +201,18 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
     setValue("state", stateValue);
   };
 
-  const handleStartDateChange = (dateValue: string) => {
+  const handleStartDateChange = (dateValue: string, precision: DatePrecision) => {
     setStartDate(dateValue);
+    setStartDatePrecision(precision);
     setValue("startDate", dateValue);
+    setValue("startDatePrecision", precision);
   };
 
-  const handleEndDateChange = (dateValue: string) => {
+  const handleEndDateChange = (dateValue: string, precision: DatePrecision) => {
     setEndDate(dateValue);
+    setEndDatePrecision(precision);
     setValue("endDate", dateValue);
+    setValue("endDatePrecision", precision);
   };
 
   const isLoading = createMutation.isPending || updateMutation.isPending;
