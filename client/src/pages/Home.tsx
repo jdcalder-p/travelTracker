@@ -1,0 +1,314 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Globe, Calendar, CheckCircle, Lightbulb, Plus, LogOut } from "lucide-react";
+import { TripModal } from "@/components/TripModal";
+import { TripCard } from "@/components/TripCard";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import type { Trip } from "@shared/schema";
+
+type TripStatus = "All" | "Past" | "Upcoming" | "Planned";
+
+export default function Home() {
+  const { user, isLoading: authLoading } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  const [activeFilter, setActiveFilter] = useState<TripStatus>("All");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingTrip, setEditingTrip] = useState<Trip | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
+
+  // Redirect to home if not authenticated
+  useEffect(() => {
+    if (!authLoading && !user) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+  }, [user, authLoading, toast]);
+
+  const { data: trips = [], isLoading } = useQuery({
+    queryKey: ["/api/trips"],
+    retry: false,
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (tripId: string) => {
+      await apiRequest("DELETE", `/api/trips/${tripId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/trips"] });
+      toast({
+        title: "Success",
+        description: "Trip deleted successfully!",
+      });
+      setDeleteDialogOpen(false);
+      setTripToDelete(null);
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to delete trip. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const filteredTrips = trips.filter((trip: Trip) => {
+    if (activeFilter === "All") return true;
+    return trip.status === activeFilter;
+  });
+
+  const stats = {
+    past: trips.filter((trip: Trip) => trip.status === "Past").length,
+    upcoming: trips.filter((trip: Trip) => trip.status === "Upcoming").length,
+    planned: trips.filter((trip: Trip) => trip.status === "Planned").length,
+  };
+
+  const handleEditTrip = (trip: Trip) => {
+    setEditingTrip(trip);
+    setModalOpen(true);
+  };
+
+  const handleDeleteTrip = (trip: Trip) => {
+    setTripToDelete(trip);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleAddTrip = () => {
+    setEditingTrip(null);
+    setModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setModalOpen(false);
+    setEditingTrip(null);
+  };
+
+  const confirmDelete = () => {
+    if (tripToDelete) {
+      deleteMutation.mutate(tripToDelete.id);
+    }
+  };
+
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-slate-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const userInitials = user.firstName && user.lastName 
+    ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
+    : user.email ? user.email[0].toUpperCase() 
+    : "U";
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-2">
+              <Globe className="h-8 w-8 text-primary" />
+              <span className="text-xl font-bold text-slate-800">TravelTracker</span>
+            </div>
+            
+            <div className="flex items-center space-x-4">
+              <div className="hidden md:flex items-center space-x-3 text-sm text-slate-600">
+                <span>{user.email}</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                  <span className="text-white text-sm font-medium">{userInitials}</span>
+                </div>
+                <Button variant="ghost" size="sm" asChild>
+                  <a href="/api/logout">
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Logout
+                  </a>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Hero Section */}
+        <div className="mb-8">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">Your Travel Journey</h1>
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+              Track your adventures, plan future trips, and relive amazing memories from around the world.
+            </p>
+          </div>
+
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-slate-600">Past Trips</p>
+                    <p className="text-2xl font-bold text-slate-800">{stats.past}</p>
+                  </div>
+                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                    <CheckCircle className="h-6 w-6 text-green-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-slate-600">Upcoming</p>
+                    <p className="text-2xl font-bold text-slate-800">{stats.upcoming}</p>
+                  </div>
+                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <Calendar className="h-6 w-6 text-blue-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-slate-600">Planned</p>
+                    <p className="text-2xl font-bold text-slate-800">{stats.planned}</p>
+                  </div>
+                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <Lightbulb className="h-6 w-6 text-purple-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Filter Tabs and Add Button */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
+          <div className="flex flex-wrap gap-2">
+            {["All", "Past", "Upcoming", "Planned"].map((filter) => (
+              <Button
+                key={filter}
+                variant={activeFilter === filter ? "default" : "outline"}
+                size="sm"
+                onClick={() => setActiveFilter(filter as TripStatus)}
+              >
+                {filter} {filter !== "All" && `(${filter === "Past" ? stats.past : filter === "Upcoming" ? stats.upcoming : stats.planned})`}
+              </Button>
+            ))}
+          </div>
+          
+          <Button onClick={handleAddTrip} className="shadow-lg hover:shadow-xl">
+            <Plus className="h-4 w-4 mr-2" />
+            Add New Trip
+          </Button>
+        </div>
+
+        {/* Trips Grid */}
+        {isLoading ? (
+          <div className="text-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-slate-600">Loading your trips...</p>
+          </div>
+        ) : filteredTrips.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredTrips.map((trip: Trip) => (
+              <TripCard
+                key={trip.id}
+                trip={trip}
+                onEdit={handleEditTrip}
+                onDelete={handleDeleteTrip}
+              />
+            ))}
+          </div>
+        ) : (
+          // Empty State
+          <div className="text-center py-12">
+            <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Globe className="h-12 w-12 text-slate-400" />
+            </div>
+            <h3 className="text-lg font-medium text-slate-600 mb-2">
+              {activeFilter === "All" ? "No trips found" : `No ${activeFilter.toLowerCase()} trips`}
+            </h3>
+            <p className="text-slate-500 mb-6">
+              {activeFilter === "All" 
+                ? "Start tracking your adventures by adding your first trip!"
+                : `You don't have any ${activeFilter.toLowerCase()} trips yet.`
+              }
+            </p>
+            <Button onClick={handleAddTrip}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Your First Trip
+            </Button>
+          </div>
+        )}
+      </main>
+
+      {/* Trip Modal */}
+      <TripModal
+        open={modalOpen}
+        onOpenChange={handleModalClose}
+        trip={editingTrip}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Trip</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete "{tripToDelete?.title}"? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmDelete}
+              disabled={deleteMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

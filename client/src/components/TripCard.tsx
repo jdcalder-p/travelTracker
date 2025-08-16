@@ -1,0 +1,129 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { MapPin, MoreVertical, Edit, Trash2, ExternalLink } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import type { Trip } from "@shared/schema";
+
+interface TripCardProps {
+  trip: Trip;
+  onEdit: (trip: Trip) => void;
+  onDelete: (trip: Trip) => void;
+}
+
+const statusColors = {
+  Past: "bg-green-500",
+  Upcoming: "bg-blue-500",
+  Planned: "bg-purple-500",
+};
+
+const statusBadgeColors = {
+  Past: "bg-green-100 text-green-800 border-green-200",
+  Upcoming: "bg-blue-100 text-blue-800 border-blue-200", 
+  Planned: "bg-purple-100 text-purple-800 border-purple-200",
+};
+
+// Beautiful travel images for different destinations
+const getImageForDestination = (city: string, country: string): string => {
+  const destination = `${city}, ${country}`.toLowerCase();
+  
+  if (destination.includes("paris") || destination.includes("france")) {
+    return "https://images.unsplash.com/photo-1502602898536-47ad22581b52?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  } else if (destination.includes("tokyo") || destination.includes("japan")) {
+    return "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  } else if (destination.includes("santorini") || destination.includes("greece")) {
+    return "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  } else if (destination.includes("new york") || destination.includes("nyc")) {
+    return "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  } else if (destination.includes("sydney") || destination.includes("australia")) {
+    return "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  } else if (destination.includes("cusco") || destination.includes("peru") || destination.includes("machu picchu")) {
+    return "https://images.unsplash.com/photo-1587595431973-160d0d94add1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  } else if (destination.includes("rome") || destination.includes("italy")) {
+    return "https://images.unsplash.com/photo-1552832230-c0197dd311b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  } else if (destination.includes("london") || destination.includes("united kingdom")) {
+    return "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  } else if (destination.includes("barcelona") || destination.includes("spain")) {
+    return "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  } else if (destination.includes("bali") || destination.includes("indonesia")) {
+    return "https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  } else {
+    // Default beautiful travel image
+    return "https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+  }
+};
+
+export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
+  const backgroundImage = getImageForDestination(trip.city, trip.country);
+
+  return (
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow">
+      <div 
+        className="h-48 bg-cover bg-center relative"
+        style={{ backgroundImage: `url(${backgroundImage})` }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+        <div className="absolute bottom-4 left-4">
+          <Badge 
+            className={`${statusColors[trip.status as keyof typeof statusColors]} text-white text-xs px-2 py-1`}
+          >
+            {trip.status}
+          </Badge>
+        </div>
+      </div>
+      
+      <CardContent className="p-4">
+        <h3 className="font-semibold text-lg text-slate-800 mb-2 line-clamp-1">
+          {trip.title}
+        </h3>
+        
+        <div className="space-y-1 text-sm text-slate-600 mb-4">
+          <div className="flex items-center">
+            <MapPin className="w-4 h-4 mr-2 text-slate-400 flex-shrink-0" />
+            <span className="truncate">
+              {trip.city}, {trip.country}
+            </span>
+          </div>
+          {trip.address && (
+            <div className="flex items-center">
+              <div className="w-4 h-4 mr-2 flex-shrink-0" />
+              <span className="text-slate-500 text-xs truncate">
+                {trip.address}
+              </span>
+            </div>
+          )}
+        </div>
+        
+        <div className="flex justify-between items-center">
+          <Badge 
+            variant="outline" 
+            className={`text-xs ${statusBadgeColors[trip.status as keyof typeof statusBadgeColors]}`}
+          >
+            {trip.status}
+          </Badge>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => onEdit(trip)}>
+                <Edit className="mr-2 h-4 w-4" />
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                onClick={() => onDelete(trip)}
+                className="text-red-600 focus:text-red-600"
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
