@@ -10,6 +10,24 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Itinerary item schema
+export const itineraryItemSchema = z.object({
+  id: z.string(),
+  title: z.string().min(1, "Title is required"),
+  address: z.string().optional(),
+  city: z.string().min(1, "City is required"),
+  state: z.string().optional(),
+  country: z.string().min(1, "Country is required"),
+  countryCode: z.string().min(2, "Country code is required"),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  startDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
+  endDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
+  notes: z.string().optional(),
+});
+
+export type ItineraryItem = z.infer<typeof itineraryItemSchema>;
+
 // Session storage table.
 // (IMPORTANT) This table is mandatory for Replit Auth, don't drop it.
 export const sessions = pgTable(
@@ -51,6 +69,8 @@ export const trips = pgTable("trips", {
   endDatePrecision: varchar("end_date_precision", { length: 20 }), // "full", "month-year", or "year"
   startDateNormalized: timestamp("start_date_normalized"), // Normalized date for sorting/filtering
   endDateNormalized: timestamp("end_date_normalized"), // Normalized date for sorting/filtering
+  notes: text("notes"), // Freeform text notes about the trip
+  itinerary: jsonb("itinerary").default([]), // Array of itinerary items
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -67,6 +87,8 @@ export const insertTripSchema = createInsertSchema(trips).pick({
   endDate: true,
   startDatePrecision: true,
   endDatePrecision: true,
+  notes: true,
+  itinerary: true,
 }).extend({
   status: z.enum(["Past", "Upcoming", "Planned"]),
   state: z.string().optional(),
@@ -74,6 +96,8 @@ export const insertTripSchema = createInsertSchema(trips).pick({
   endDate: z.string().optional(),
   startDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
   endDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
+  notes: z.string().optional(),
+  itinerary: z.array(itineraryItemSchema).optional().default([]),
 });
 
 export const updateTripSchema = insertTripSchema.partial();

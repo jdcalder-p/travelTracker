@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, MoreVertical, Edit, Trash2, ExternalLink, Calendar } from "lucide-react";
+import { MapPin, MoreVertical, Edit, Trash2, ExternalLink, Calendar, FileText, MapIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Trip } from "@shared/schema";
 
@@ -123,6 +123,26 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
                 {trip.startDate && trip.endDate 
                   ? `${formatDateWithPrecision(trip.startDate, trip.startDatePrecision)} - ${formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}`
                   : formatDateWithPrecision(trip.startDate, trip.startDatePrecision) || formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}
+              </span>
+            </div>
+          )}
+
+          {/* Notes preview */}
+          {trip.notes && (
+            <div className="flex items-start">
+              <FileText className="w-4 h-4 mr-2 text-slate-400 flex-shrink-0 mt-0.5" />
+              <span className="text-slate-500 text-xs truncate">
+                {trip.notes.length > 50 ? `${trip.notes.substring(0, 50)}...` : trip.notes}
+              </span>
+            </div>
+          )}
+
+          {/* Itinerary preview */}
+          {trip.itinerary && trip.itinerary.length > 0 && (
+            <div className="flex items-center">
+              <MapIcon className="w-4 h-4 mr-2 text-slate-400 flex-shrink-0" />
+              <span className="text-slate-500 text-xs truncate">
+                {trip.itinerary.length} itinerary {trip.itinerary.length === 1 ? 'item' : 'items'}
               </span>
             </div>
           )}

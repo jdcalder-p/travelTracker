@@ -7,9 +7,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CountrySelect } from "./CountrySelect";
 import { StateSelect } from "./StateSelect";
 import { FlexibleDateInput, type DatePrecision } from "./FlexibleDateInput";
+import { ItineraryManager } from "./ItineraryManager";
+import { Textarea } from "@/components/ui/textarea";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertTripSchema, type InsertTrip, type Trip } from "@shared/schema";
+import { insertTripSchema, type InsertTrip, type Trip, type ItineraryItem } from "@shared/schema";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -31,6 +33,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
   const [endDate, setEndDate] = useState("");
   const [startDatePrecision, setStartDatePrecision] = useState<DatePrecision>("full");
   const [endDatePrecision, setEndDatePrecision] = useState<DatePrecision>("full");
+  const [notes, setNotes] = useState("");
+  const [itinerary, setItinerary] = useState<ItineraryItem[]>([]);
 
   const {
     register,
@@ -74,6 +78,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setEndDate("");
       setStartDatePrecision("full");
       setEndDatePrecision("full");
+      setNotes("");
+      setItinerary([]);
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -113,6 +119,10 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setState("");
       setStartDate("");
       setEndDate("");
+      setStartDatePrecision("full");
+      setEndDatePrecision("full");
+      setNotes("");
+      setItinerary([]);
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -145,6 +155,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setValue("status", trip.status as "Past" | "Upcoming" | "Planned");
       setValue("startDate", trip.startDate || "");
       setValue("endDate", trip.endDate || "");
+      setValue("notes", trip.notes || "");
+      setValue("itinerary", trip.itinerary || []);
       setCountry(trip.country);
       setCountryCode(trip.countryCode);
       setState(trip.state || "");
@@ -152,6 +164,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setEndDate(trip.endDate || "");
       setStartDatePrecision(trip.startDatePrecision || "full");
       setEndDatePrecision(trip.endDatePrecision || "full");
+      setNotes(trip.notes || "");
+      setItinerary(trip.itinerary || []);
     } else {
       reset();
       setCountry("");
@@ -161,6 +175,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setEndDate("");
       setStartDatePrecision("full");
       setEndDatePrecision("full");
+      setNotes("");
+      setItinerary([]);
     }
   }, [trip, setValue, reset]);
 
@@ -174,6 +190,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       endDate,
       startDatePrecision,
       endDatePrecision,
+      notes,
+      itinerary,
     };
 
     if (trip) {
@@ -219,7 +237,7 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-4xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {trip ? "Edit Trip" : "Add New Trip"}
@@ -336,6 +354,32 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
             {errors.status && (
               <p className="text-sm text-red-500 mt-1">{errors.status.message}</p>
             )}
+          </div>
+
+          {/* Notes Section */}
+          <div>
+            <Label htmlFor="notes">
+              Notes <span className="text-slate-400">(Optional)</span>
+            </Label>
+            <Textarea
+              id="notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Add any notes about your trip..."
+              rows={3}
+            />
+          </div>
+
+          {/* Itinerary Section */}
+          <div>
+            <Label className="text-base font-medium">Itinerary</Label>
+            <p className="text-sm text-slate-500 mb-3">
+              Add multiple places you plan to visit during your trip.
+            </p>
+            <ItineraryManager
+              itinerary={itinerary}
+              onUpdateItinerary={setItinerary}
+            />
           </div>
 
           <div className="flex space-x-3 pt-4">
