@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Globe, MapPin, Calendar, Star } from "lucide-react";
+import { Globe, MapPin, Calendar, Star, CheckCircle } from "lucide-react";
+import { SignUpModal } from "@/components/SignUpModal";
 
 export default function Landing() {
+  const [signUpModalOpen, setSignUpModalOpen] = useState(false);
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {/* Header */}
@@ -13,9 +16,14 @@ export default function Landing() {
               <Globe className="h-8 w-8 text-primary" />
               <span className="text-xl font-bold text-slate-800">TravelTracker</span>
             </div>
-            <Button asChild>
-              <a href="/api/login">Sign In</a>
-            </Button>
+            <div className="flex space-x-3">
+              <Button variant="outline" asChild>
+                <a href="/api/login">Sign In</a>
+              </Button>
+              <Button onClick={() => setSignUpModalOpen(true)}>
+                Create Account
+              </Button>
+            </div>
           </div>
         </div>
       </header>
@@ -31,9 +39,38 @@ export default function Landing() {
             Organize your trips, plan future adventures, and relive amazing memories 
             from around the world. Your personal travel companion.
           </p>
-          <Button size="lg" asChild className="text-lg px-8 py-4">
-            <a href="/api/login">Start Your Journey</a>
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <Button size="lg" onClick={() => setSignUpModalOpen(true)} className="text-lg px-8 py-4">
+              Create Free Account
+            </Button>
+            <Button size="lg" variant="outline" asChild className="text-lg px-8 py-4">
+              <a href="/api/login">Sign In</a>
+            </Button>
+          </div>
+        </div>
+
+        {/* Account Creation Info */}
+        <div className="text-center mb-12 bg-blue-50 rounded-2xl p-8">
+          <h2 className="text-2xl font-bold text-slate-800 mb-4">How to Get Started</h2>
+          <div className="max-w-2xl mx-auto">
+            <p className="text-lg text-slate-600 mb-4">
+              Creating your account is quick and easy! Simply click "Create Free Account" and you'll be guided through our secure signup process.
+            </p>
+            <div className="flex items-center justify-center space-x-4 text-sm text-slate-500">
+              <span className="flex items-center">
+                <CheckCircle className="h-4 w-4 text-green-500 mr-1" />
+                Free forever
+              </span>
+              <span className="flex items-center">
+                <CheckCircle className="h-4 w-4 text-green-500 mr-1" />
+                No credit card required
+              </span>
+              <span className="flex items-center">
+                <CheckCircle className="h-4 w-4 text-green-500 mr-1" />
+                Setup in seconds
+              </span>
+            </div>
+          </div>
         </div>
 
         {/* Features */}
@@ -83,11 +120,22 @@ export default function Landing() {
           <p className="text-lg text-slate-600 mb-6">
             Join thousands of travelers who use TravelTracker to organize their adventures.
           </p>
-          <Button size="lg" asChild className="text-lg px-8 py-4">
-            <a href="/api/login">Get Started Now</a>
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <Button size="lg" onClick={() => setSignUpModalOpen(true)} className="text-lg px-8 py-4">
+              Create Free Account
+            </Button>
+            <p className="text-sm text-slate-500">
+              Already have an account? <a href="/api/login" className="text-primary hover:underline">Sign in here</a>
+            </p>
+          </div>
         </div>
       </main>
+
+      {/* SignUp Modal */}
+      <SignUpModal
+        open={signUpModalOpen}
+        onOpenChange={setSignUpModalOpen}
+      />
     </div>
   );
 }

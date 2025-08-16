@@ -39,7 +39,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const tripData = insertTripSchema.parse(req.body);
       const trip = await storage.createTrip(userId, tripData);
       res.status(201).json(trip);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating trip:", error);
       if (error.name === 'ZodError') {
         res.status(400).json({ message: "Invalid trip data", errors: error.errors });
@@ -61,7 +61,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       res.json(trip);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error updating trip:", error);
       if (error.name === 'ZodError') {
         res.status(400).json({ message: "Invalid trip data", errors: error.errors });

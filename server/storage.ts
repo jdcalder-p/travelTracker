@@ -75,7 +75,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(trips)
       .where(and(eq(trips.id, tripId), eq(trips.userId, userId)));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getTrip(userId: string, tripId: string): Promise<Trip | undefined> {

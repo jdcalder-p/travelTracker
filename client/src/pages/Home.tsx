@@ -41,7 +41,7 @@ export default function Home() {
     }
   }, [user, authLoading, toast]);
 
-  const { data: trips = [], isLoading } = useQuery({
+  const { data: trips = [], isLoading } = useQuery<Trip[]>({
     queryKey: ["/api/trips"],
     retry: false,
   });
@@ -79,15 +79,15 @@ export default function Home() {
     },
   });
 
-  const filteredTrips = trips.filter((trip: Trip) => {
+  const filteredTrips = trips.filter((trip) => {
     if (activeFilter === "All") return true;
     return trip.status === activeFilter;
   });
 
   const stats = {
-    past: trips.filter((trip: Trip) => trip.status === "Past").length,
-    upcoming: trips.filter((trip: Trip) => trip.status === "Upcoming").length,
-    planned: trips.filter((trip: Trip) => trip.status === "Planned").length,
+    past: trips.filter((trip) => trip.status === "Past").length,
+    upcoming: trips.filter((trip) => trip.status === "Upcoming").length,
+    planned: trips.filter((trip) => trip.status === "Planned").length,
   };
 
   const handleEditTrip = (trip: Trip) => {
@@ -127,9 +127,9 @@ export default function Home() {
     );
   }
 
-  const userInitials = user.firstName && user.lastName 
+  const userInitials = user?.firstName && user?.lastName 
     ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
-    : user.email ? user.email[0].toUpperCase() 
+    : user?.email ? user.email[0].toUpperCase() 
     : "U";
 
   return (
@@ -145,7 +145,7 @@ export default function Home() {
             
             <div className="flex items-center space-x-4">
               <div className="hidden md:flex items-center space-x-3 text-sm text-slate-600">
-                <span>{user.email}</span>
+                <span>{user?.email}</span>
               </div>
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
@@ -249,7 +249,7 @@ export default function Home() {
           </div>
         ) : filteredTrips.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredTrips.map((trip: Trip) => (
+            {filteredTrips.map((trip) => (
               <TripCard
                 key={trip.id}
                 trip={trip}

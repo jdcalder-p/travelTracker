@@ -2,6 +2,13 @@
 
 TravelTracker is a full-stack web application for managing personal travel experiences. Users can track past trips, plan upcoming adventures, and organize future travel ideas. The application provides a clean interface for creating, viewing, and managing travel destinations with status categorization (Past, Upcoming, Planned).
 
+## Recent Changes (August 16, 2025)
+- Enhanced account creation flow with clear signup options
+- Added SignUpModal component for better user onboarding
+- Improved landing page with multiple "Create Account" call-to-action buttons
+- Fixed TypeScript errors for better type safety
+- Updated authentication flow to make account creation more obvious
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.

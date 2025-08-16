@@ -66,3 +66,14 @@ export type User = typeof users.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type InsertTrip = z.infer<typeof insertTripSchema>;
 export type UpdateTrip = z.infer<typeof updateTripSchema>;
+
+// Auth user type with additional claims
+export type AuthUser = {
+  id: string;
+  email?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  profileImageUrl?: string | null;
+  createdAt?: Date | null;
+  updatedAt?: Date | null;
+};
