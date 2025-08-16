@@ -43,7 +43,12 @@ export const trips = pgTable("trips", {
   city: text("city").notNull(),
   country: text("country").notNull(),
   countryCode: varchar("country_code", { length: 2 }).notNull(),
+  state: text("state"), // U.S. state when country is United States
   status: varchar("status", { length: 20 }).notNull(), // Past, Upcoming, Planned
+  startDate: text("start_date"), // Flexible date format storage (original input)
+  endDate: text("end_date"), // Flexible date format storage (original input)
+  startDateNormalized: timestamp("start_date_normalized"), // Normalized date for sorting/filtering
+  endDateNormalized: timestamp("end_date_normalized"), // Normalized date for sorting/filtering
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -54,9 +59,15 @@ export const insertTripSchema = createInsertSchema(trips).pick({
   city: true,
   country: true,
   countryCode: true,
+  state: true,
   status: true,
+  startDate: true,
+  endDate: true,
 }).extend({
   status: z.enum(["Past", "Upcoming", "Planned"]),
+  state: z.string().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
 });
 
 export const updateTripSchema = insertTripSchema.partial();

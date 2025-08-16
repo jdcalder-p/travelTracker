@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, MoreVertical, Edit, Trash2, ExternalLink } from "lucide-react";
+import { MapPin, MoreVertical, Edit, Trash2, ExternalLink, Calendar } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Trip } from "@shared/schema";
 
@@ -81,7 +81,7 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
           <div className="flex items-center">
             <MapPin className="w-4 h-4 mr-2 text-slate-400 flex-shrink-0" />
             <span className="truncate">
-              {trip.city}, {trip.country}
+              {trip.city}{trip.state ? `, ${trip.state}` : ""}, {trip.country}
             </span>
           </div>
           {trip.address && (
@@ -89,6 +89,16 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
               <div className="w-4 h-4 mr-2 flex-shrink-0" />
               <span className="text-slate-500 text-xs truncate">
                 {trip.address}
+              </span>
+            </div>
+          )}
+          {(trip.startDate || trip.endDate) && (
+            <div className="flex items-center">
+              <Calendar className="w-4 h-4 mr-2 text-slate-400 flex-shrink-0" />
+              <span className="text-slate-500 text-xs truncate">
+                {trip.startDate && trip.endDate 
+                  ? `${trip.startDate} - ${trip.endDate}`
+                  : trip.startDate || trip.endDate}
               </span>
             </div>
           )}

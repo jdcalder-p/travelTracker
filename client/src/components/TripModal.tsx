@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CountrySelect } from "./CountrySelect";
+import { StateSelect } from "./StateSelect";
+import { FlexibleDateInput } from "./FlexibleDateInput";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertTripSchema, type InsertTrip, type Trip } from "@shared/schema";
@@ -24,6 +26,9 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
   const queryClient = useQueryClient();
   const [country, setCountry] = useState("");
   const [countryCode, setCountryCode] = useState("");
+  const [state, setState] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
 
   const {
     register,
@@ -40,7 +45,10 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       city: "",
       country: "",
       countryCode: "",
+      state: "",
       status: "Planned",
+      startDate: "",
+      endDate: "",
     },
   });
 
@@ -59,6 +67,9 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       reset();
       setCountry("");
       setCountryCode("");
+      setState("");
+      setStartDate("");
+      setEndDate("");
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -95,6 +106,9 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       reset();
       setCountry("");
       setCountryCode("");
+      setState("");
+      setStartDate("");
+      setEndDate("");
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -123,13 +137,22 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setValue("city", trip.city);
       setValue("country", trip.country);
       setValue("countryCode", trip.countryCode);
+      setValue("state", trip.state || "");
       setValue("status", trip.status as "Past" | "Upcoming" | "Planned");
+      setValue("startDate", trip.startDate || "");
+      setValue("endDate", trip.endDate || "");
       setCountry(trip.country);
       setCountryCode(trip.countryCode);
+      setState(trip.state || "");
+      setStartDate(trip.startDate || "");
+      setEndDate(trip.endDate || "");
     } else {
       reset();
       setCountry("");
       setCountryCode("");
+      setState("");
+      setStartDate("");
+      setEndDate("");
     }
   }, [trip, setValue, reset]);
 
@@ -138,6 +161,9 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       ...data,
       country,
       countryCode,
+      state: countryCode === "US" ? state : undefined,
+      startDate,
+      endDate,
     };
 
     if (trip) {
@@ -152,6 +178,27 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
     setCountryCode(code);
     setValue("country", countryName);
     setValue("countryCode", code);
+    
+    // Clear state when changing away from US
+    if (code !== "US") {
+      setState("");
+      setValue("state", "");
+    }
+  };
+
+  const handleStateChange = (stateValue: string) => {
+    setState(stateValue);
+    setValue("state", stateValue);
+  };
+
+  const handleStartDateChange = (dateValue: string) => {
+    setStartDate(dateValue);
+    setValue("startDate", dateValue);
+  };
+
+  const handleEndDateChange = (dateValue: string) => {
+    setEndDate(dateValue);
+    setValue("endDate", dateValue);
   };
 
   const isLoading = createMutation.isPending || updateMutation.isPending;
@@ -196,6 +243,23 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
             )}
           </div>
 
+          {/* Conditional U.S. State Field */}
+          {countryCode === "US" && (
+            <div>
+              <Label htmlFor="state">
+                State <span className="text-red-500">*</span>
+              </Label>
+              <StateSelect
+                value={state}
+                onValueChange={handleStateChange}
+                placeholder="Select a state..."
+              />
+              {errors.state && (
+                <p className="text-sm text-red-500 mt-1">{errors.state.message}</p>
+              )}
+            </div>
+          )}
+
           <div>
             <Label htmlFor="city">
               City <span className="text-red-500">*</span>
@@ -219,6 +283,22 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
               id="address"
               {...register("address")}
               placeholder="e.g., Via del Corso, 123"
+            />
+          </div>
+
+          {/* Date Fields */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FlexibleDateInput
+              label="Start Date"
+              value={startDate}
+              onChange={handleStartDateChange}
+              placeholder="e.g., January 2024, Jan 15 2024, or 2024"
+            />
+            <FlexibleDateInput
+              label="End Date"
+              value={endDate}
+              onChange={handleEndDateChange}
+              placeholder="e.g., January 2024, Jan 15 2024, or 2024"
             />
           </div>
 
