@@ -189,7 +189,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setNotes("");
       setItinerary([]);
     }
-  }, [trip, setValue, reset]);
+  }, [trip, setValue, reset, defaultStatus]);
 
   const onSubmit = (data: InsertTrip) => {
     const tripData = {
