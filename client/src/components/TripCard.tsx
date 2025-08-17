@@ -129,23 +129,20 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
         </h3>
         
         <div className="space-y-1 text-sm text-slate-600 mb-4">
-          <div className="flex items-center">
-            <MapPin className="w-4 h-4 mr-2 text-slate-400 flex-shrink-0" />
+          <div>
             <span className="truncate">
               {trip.city}{trip.state ? `, ${trip.state}` : ""}, {trip.country}
             </span>
           </div>
           {trip.address && (
-            <div className="flex items-center">
-              <div className="w-4 h-4 mr-2 flex-shrink-0" />
+            <div>
               <span className="text-slate-500 text-xs truncate">
                 {trip.address}
               </span>
             </div>
           )}
           {(trip.startDate || trip.endDate) && (
-            <div className="flex items-center">
-              <Calendar className="w-4 h-4 mr-2 text-slate-400 flex-shrink-0" />
+            <div>
               <span className="text-slate-500 text-xs truncate">
                 {trip.startDate && trip.endDate 
                   ? `${formatDateWithPrecision(trip.startDate, trip.startDatePrecision)} - ${formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}`
@@ -156,8 +153,7 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
 
           {/* Notes preview */}
           {trip.notes && (
-            <div className="flex items-start">
-              <FileText className="w-4 h-4 mr-2 text-slate-400 flex-shrink-0 mt-0.5" />
+            <div>
               <span className="text-slate-500 text-xs truncate">
                 {trip.notes.length > 50 ? `${trip.notes.substring(0, 50)}...` : trip.notes}
               </span>
@@ -166,8 +162,7 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
 
           {/* Itinerary preview */}
           {trip.itinerary && trip.itinerary.length > 0 && (
-            <div className="flex items-center">
-              <MapIcon className="w-4 h-4 mr-2 text-slate-400 flex-shrink-0" />
+            <div>
               <span className="text-slate-500 text-xs truncate">
                 {trip.itinerary.length} itinerary {trip.itinerary.length === 1 ? 'item' : 'items'}
               </span>
