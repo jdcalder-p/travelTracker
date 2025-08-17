@@ -140,22 +140,22 @@ export default function Home() {
     : "U";
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 overflow-x-hidden">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
+      <header className="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50 overflow-x-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+          <div className="flex justify-between items-center h-16 min-w-0">
             <div className="flex items-center space-x-2">
               <Globe className="h-8 w-8 text-primary" />
               <span className="text-xl font-bold text-slate-800">TravelTracker</span>
             </div>
 
-            <div className="flex items-center space-x-4">
-              <div className="hidden md:flex items-center space-x-3 text-sm text-slate-600">
-                <span>{user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : user?.email}</span>
+            <div className="flex items-center space-x-2 sm:space-x-4 min-w-0">
+              <div className="hidden md:flex items-center space-x-3 text-sm text-slate-600 truncate">
+                <span className="truncate">{user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : user?.email}</span>
               </div>
-              <div className="flex items-center space-x-2">
-                <Avatar className="w-8 h-8">
+              <div className="flex items-center space-x-1 sm:space-x-2">
+                <Avatar className="w-8 h-8 flex-shrink-0">
                   <AvatarImage src={user?.profileImageUrl || undefined} />
                   <AvatarFallback className="bg-primary text-white text-sm font-medium">
                     {userInitials}
@@ -164,14 +164,23 @@ export default function Home() {
                 <Button 
                   variant="outline" 
                   onClick={() => setProfileModalOpen(true)}
+                  className="hidden sm:flex"
                 >
                   <User className="h-4 w-4 mr-2" />
                   Profile
                 </Button>
-                <Button variant="ghost" size="sm" asChild>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setProfileModalOpen(true)}
+                  className="sm:hidden"
+                  size="sm"
+                >
+                  <User className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="sm" asChild className="flex-shrink-0">
                   <a href="/api/logout">
-                    <LogOut className="h-4 w-4 mr-2" />
-                    Logout
+                    <LogOut className="h-4 w-4 sm:mr-2" />
+                    <span className="hidden sm:inline">Logout</span>
                   </a>
                 </Button>
               </div>
@@ -181,7 +190,7 @@ export default function Home() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 overflow-x-hidden">
         {/* Hero Section */}
         <div className="mb-8">
           <div className="text-center mb-8">
@@ -316,29 +325,33 @@ export default function Home() {
         </div>
 
         {/* Filter Tabs and Add Button */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
-          <div className="flex flex-wrap gap-1 sm:gap-2 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0 overflow-x-hidden">
+          <div className="grid grid-cols-4 gap-1 w-full sm:flex sm:flex-wrap sm:gap-2 sm:w-auto">
             {["Past", "Upcoming", "Planned", "Lived"].map((filter) => (
               <Button
                 key={filter}
                 variant={activeFilter === filter ? "default" : "outline"}
                 size="sm"
-                className="text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-2 flex-1 sm:flex-none min-w-0"
+                className={`text-xs sm:text-sm px-1 sm:px-3 py-1 sm:py-2 flex-1 sm:flex-none min-w-0 ${
+                  activeFilter === filter ? (filter === "Past" ? "bg-green-600 hover:bg-green-700 border-green-600" : filter === "Upcoming" ? "bg-blue-600 hover:bg-blue-700 border-blue-600" : filter === "Planned" ? "bg-purple-600 hover:bg-purple-700 border-purple-600" : "bg-orange-600 hover:bg-orange-700 border-orange-600") : ""
+                }`}
                 onClick={() => setActiveFilter(filter as TripStatus)}
               >
-                <span className="truncate">
+                <span className="truncate text-center">
                   {filter} ({filter === "Past" ? stats.past : filter === "Upcoming" ? stats.upcoming : filter === "Planned" ? stats.planned : stats.lived})
                 </span>
               </Button>
             ))}
           </div>
 
-          <div className="flex items-center justify-between w-full sm:w-auto gap-2 sm:justify-start">
-            <Button onClick={handleAddTrip} className="shadow-lg hover:shadow-xl">
-              <Plus className="h-4 w-4 mr-2" />
-              {activeFilter === "Lived" ? "Add New Lived Location" : "Add New Trip"}
+          <div className="flex items-center justify-between w-full gap-2">
+            <Button onClick={handleAddTrip} className="shadow-lg hover:shadow-xl flex-1 sm:flex-none truncate">
+              <Plus className="h-4 w-4 mr-1 sm:mr-2 flex-shrink-0" />
+              <span className="truncate">
+                {activeFilter === "Lived" ? "Add Location" : "Add Trip"}
+              </span>
             </Button>
-            <div className="flex items-center border rounded-lg p-1 ml-auto sm:ml-0">
+            <div className="flex items-center border rounded-lg p-1 flex-shrink-0">
               <Button
                 variant={viewMode === "card" ? "default" : "ghost"}
                 size="sm"
