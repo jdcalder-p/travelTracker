@@ -369,38 +369,38 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
           </div>
 
           {/* 5. City, State (if US), and Country */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <Label htmlFor="city">
-                City <span className="text-red-500">*</span>
-              </Label>
-              <Input
-                id="city"
-                {...register("city")}
-                placeholder="e.g., Rome"
-                className={errors.city ? "border-red-500" : ""}
-              />
-              {errors.city && (
-                <p className="text-sm text-red-500 mt-1">{errors.city.message}</p>
-              )}
-            </div>
-            {countryCode === "US" ? (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="state">
-                  State <span className="text-red-500">*</span>
+                <Label htmlFor="city">
+                  City <span className="text-red-500">*</span>
                 </Label>
-                <StateSelect
-                  value={state}
-                  onValueChange={handleStateChange}
-                  placeholder="Select a state..."
+                <Input
+                  id="city"
+                  {...register("city")}
+                  placeholder="e.g., Rome"
+                  className={errors.city ? "border-red-500" : ""}
                 />
-                {errors.state && (
-                  <p className="text-sm text-red-500 mt-1">{errors.state.message}</p>
+                {errors.city && (
+                  <p className="text-sm text-red-500 mt-1">{errors.city.message}</p>
                 )}
               </div>
-            ) : (
-              <div></div>
-            )}
+              {countryCode === "US" && (
+                <div>
+                  <Label htmlFor="state">
+                    State <span className="text-red-500">*</span>
+                  </Label>
+                  <StateSelect
+                    value={state}
+                    onValueChange={handleStateChange}
+                    placeholder="Select a state..."
+                  />
+                  {errors.state && (
+                    <p className="text-sm text-red-500 mt-1">{errors.state.message}</p>
+                  )}
+                </div>
+              )}
+            </div>
             <div>
               <Label htmlFor="country">
                 Country <span className="text-red-500">*</span>
