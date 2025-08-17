@@ -184,14 +184,7 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
           </div>
         )}
 
-        <div className="flex justify-between items-center">
-          <Badge 
-            variant="outline" 
-            className={`text-xs ${statusBadgeColors[trip.status as keyof typeof statusBadgeColors]}`}
-          >
-            {trip.status}
-          </Badge>
-          
+        <div className="flex justify-end items-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
