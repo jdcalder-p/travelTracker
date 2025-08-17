@@ -33,6 +33,7 @@ interface TripCardProps {
   trip: Trip;
   onEdit: (trip: Trip) => void;
   onDelete: (trip: Trip) => void;
+  viewMode?: "card" | "list";
 }
 
 const statusColors = {
@@ -79,7 +80,7 @@ const getImageForDestination = (city: string, country: string): string => {
   }
 };
 
-export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
+export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCardProps) {
   const backgroundImage = getImageForDestination(trip.city, trip.country);
 
   const openItineraryModal = (editingItem?: any) => {
@@ -96,7 +97,85 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
     window.open(url, 'itineraryModal', features);
   };
 
-  
+  if (viewMode === "list") {
+    return (
+      <Card className="overflow-hidden hover:shadow-md transition-shadow">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3 mb-1">
+                <Badge 
+                  className={`${statusColors[trip.status as keyof typeof statusColors]} text-white text-xs px-2 py-1 shrink-0`}
+                >
+                  {trip.status}
+                </Badge>
+                <h3 className="font-semibold text-lg text-slate-800 truncate">
+                  {trip.title}
+                </h3>
+              </div>
+              <div className="flex items-center gap-4 text-sm text-slate-600">
+                <span className="truncate">
+                  {trip.city}{trip.state ? `, ${trip.state}` : ""}, {trip.country}
+                </span>
+                {(trip.startDate || trip.endDate) && (
+                  <>
+                    <span className="text-slate-400">•</span>
+                    <span className="text-slate-500 text-xs truncate">
+                      {trip.startDate && trip.endDate 
+                        ? `${formatDateWithPrecision(trip.startDate, trip.startDatePrecision)} - ${formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}`
+                        : formatDateWithPrecision(trip.startDate, trip.startDatePrecision) || formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}
+                    </span>
+                  </>
+                )}
+                {trip.status !== "Lived" && trip.itinerary && trip.itinerary.length > 0 && (
+                  <>
+                    <span className="text-slate-400">•</span>
+                    <span className="text-slate-500 text-xs truncate">
+                      {trip.itinerary.length} itinerary {trip.itinerary.length === 1 ? 'item' : 'items'}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-2 shrink-0 ml-4">
+              {trip.status !== "Lived" && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openItineraryModal()}
+                  className="text-xs"
+                >
+                  <Plus className="h-3 w-3 mr-1" />
+                  Add Item
+                </Button>
+              )}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => onEdit(trip)}>
+                    <Edit className="mr-2 h-4 w-4" />
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    onClick={() => onDelete(trip)}
+                    className="text-red-600 focus:text-red-600"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">

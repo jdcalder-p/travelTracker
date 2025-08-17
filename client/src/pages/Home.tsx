@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Globe, Calendar, CheckCircle, Lightbulb, Plus, LogOut, User } from "lucide-react";
+import { Globe, Calendar, CheckCircle, Lightbulb, Plus, LogOut, User, Grid3X3, List } from "lucide-react";
 import { TripModal } from "@/components/TripModal";
 import { TripCard } from "@/components/TripCard";
 import { SignUpModal } from "@/components/SignUpModal";
@@ -30,6 +30,7 @@ export default function Home() {
   const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
   const [signUpModalOpen, setSignUpModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"card" | "list">("card");
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -332,10 +333,30 @@ export default function Home() {
             ))}
           </div>
 
-          <Button onClick={handleAddTrip} className="shadow-lg hover:shadow-xl">
-            <Plus className="h-4 w-4 mr-2" />
-            {activeFilter === "Lived" ? "Add New Lived Location" : "Add New Trip"}
-          </Button>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center border rounded-lg p-1">
+              <Button
+                variant={viewMode === "card" ? "default" : "ghost"}
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() => setViewMode("card")}
+              >
+                <Grid3X3 className="h-4 w-4" />
+              </Button>
+              <Button
+                variant={viewMode === "list" ? "default" : "ghost"}
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() => setViewMode("list")}
+              >
+                <List className="h-4 w-4" />
+              </Button>
+            </div>
+            <Button onClick={handleAddTrip} className="shadow-lg hover:shadow-xl">
+              <Plus className="h-4 w-4 mr-2" />
+              {activeFilter === "Lived" ? "Add New Lived Location" : "Add New Trip"}
+            </Button>
+          </div>
         </div>
 
         {/* Trips Grid */}
@@ -345,16 +366,30 @@ export default function Home() {
             <p className="text-slate-600">Loading your trips...</p>
           </div>
         ) : filteredTrips.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredTrips.map((trip) => (
-              <TripCard
-                key={trip.id}
-                trip={trip}
-                onEdit={handleEditTrip}
-                onDelete={handleDeleteTrip}
-              />
-            ))}
-          </div>
+          viewMode === "card" ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredTrips.map((trip) => (
+                <TripCard
+                  key={trip.id}
+                  trip={trip}
+                  onEdit={handleEditTrip}
+                  onDelete={handleDeleteTrip}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {filteredTrips.map((trip) => (
+                <TripCard
+                  key={trip.id}
+                  trip={trip}
+                  onEdit={handleEditTrip}
+                  onDelete={handleDeleteTrip}
+                  viewMode="list"
+                />
+              ))}
+            </div>
+          )
         ) : (
           // Empty State
           <div className="text-center py-12">
