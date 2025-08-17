@@ -2,12 +2,16 @@
 
 TravelTracker is a full-stack web application for managing personal travel experiences. Users can track past trips, plan upcoming adventures, and organize future travel ideas. The application provides a clean interface for creating, viewing, and managing travel destinations with status categorization (Past, Upcoming, Planned).
 
-## Recent Changes (August 16, 2025)
-- Enhanced account creation flow with clear signup options
-- Added SignUpModal component for better user onboarding
-- Improved landing page with multiple "Create Account" call-to-action buttons
-- Fixed TypeScript errors for better type safety
-- Updated authentication flow to make account creation more obvious
+## Recent Changes (August 17, 2025)
+- Added comprehensive Notes field to trip entries for freeform text storage
+- Implemented full itinerary management system with multiple items per trip
+- Each itinerary item includes: Title, Address, City, State/Country, flexible dates with precision, and notes
+- Enhanced TripModal with optimized field arrangement:
+  1. Trip Title → 2. Start/End Dates → 3. Address → 4. City → 5. State (if US) → 6. Country/Status (side-by-side) → 7. Itinerary → 8. Notes
+- Set United States as default country selection for improved user experience
+- Updated TripCard to display notes preview and itinerary item count
+- Fixed accessibility warnings by adding proper dialog descriptions
+- All itinerary data stored as JSON array within trip entries for efficient data management
 
 # User Preferences
 
