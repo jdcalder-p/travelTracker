@@ -333,12 +333,12 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between w-full sm:w-auto gap-2 sm:justify-start">
             <Button onClick={handleAddTrip} className="shadow-lg hover:shadow-xl">
               <Plus className="h-4 w-4 mr-2" />
               {activeFilter === "Lived" ? "Add New Lived Location" : "Add New Trip"}
             </Button>
-            <div className="flex items-center border rounded-lg p-1">
+            <div className="flex items-center border rounded-lg p-1 ml-auto sm:ml-0">
               <Button
                 variant={viewMode === "card" ? "default" : "ghost"}
                 size="sm"
