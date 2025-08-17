@@ -156,7 +156,7 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setValue("startDate", trip.startDate || "");
       setValue("endDate", trip.endDate || "");
       setValue("notes", trip.notes || "");
-      setValue("itinerary", trip.itinerary || []);
+      setValue("itinerary", (trip.itinerary as ItineraryItem[]) || []);
       setCountry(trip.country);
       setCountryCode(trip.countryCode);
       setState(trip.state || "");
@@ -264,8 +264,8 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
             )}
           </div>
 
-          {/* 2 & 3. Start Date and End Date */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* 2. Start Date, End Date, and Trip Status */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <FlexibleDateInput
               label="Start Date"
               value={startDate}
@@ -278,69 +278,6 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
               onChange={handleEndDateChange}
               placeholder="e.g., January 2024, Jan 15 2024, or 2024"
             />
-          </div>
-
-          {/* 4. Address */}
-          <div>
-            <Label htmlFor="address">
-              Address <span className="text-slate-400">(Optional)</span>
-            </Label>
-            <Input
-              id="address"
-              {...register("address")}
-              placeholder="e.g., Via del Corso, 123"
-            />
-          </div>
-
-          {/* 5. City */}
-          <div>
-            <Label htmlFor="city">
-              City <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="city"
-              {...register("city")}
-              placeholder="e.g., Rome"
-              className={errors.city ? "border-red-500" : ""}
-            />
-            {errors.city && (
-              <p className="text-sm text-red-500 mt-1">{errors.city.message}</p>
-            )}
-          </div>
-
-          {/* 6. State (if US) */}
-          {countryCode === "US" && (
-            <div>
-              <Label htmlFor="state">
-                State <span className="text-red-500">*</span>
-              </Label>
-              <StateSelect
-                value={state}
-                onValueChange={handleStateChange}
-                placeholder="Select a state..."
-              />
-              {errors.state && (
-                <p className="text-sm text-red-500 mt-1">{errors.state.message}</p>
-              )}
-            </div>
-          )}
-
-          {/* 7. Country and 8. Trip Status (side by side) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="country">
-                Country <span className="text-red-500">*</span>
-              </Label>
-              <CountrySelect
-                value={country}
-                onValueChange={handleCountryChange}
-                placeholder="Select a country..."
-                disabled={isLoading}
-              />
-              {errors.country && (
-                <p className="text-sm text-red-500 mt-1">{errors.country.message}</p>
-              )}
-            </div>
             <div>
               <Label htmlFor="status">
                 Trip Status <span className="text-red-500">*</span>
@@ -364,19 +301,68 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
             </div>
           </div>
 
-          {/* Itinerary Section */}
+          {/* 4. Address */}
           <div>
-            <Label className="text-base font-medium">Itinerary</Label>
-            <p className="text-sm text-slate-500 mb-3">
-              Add multiple places you plan to visit during your trip.
-            </p>
-            <ItineraryManager
-              itinerary={itinerary}
-              onUpdateItinerary={setItinerary}
+            <Label htmlFor="address">
+              Address <span className="text-slate-400">(Optional)</span>
+            </Label>
+            <Input
+              id="address"
+              {...register("address")}
+              placeholder="e.g., Via del Corso, 123"
             />
           </div>
 
-          {/* 9. Notes Section (at the end) */}
+          {/* 5. City, State (if US), and Country */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <Label htmlFor="city">
+                City <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="city"
+                {...register("city")}
+                placeholder="e.g., Rome"
+                className={errors.city ? "border-red-500" : ""}
+              />
+              {errors.city && (
+                <p className="text-sm text-red-500 mt-1">{errors.city.message}</p>
+              )}
+            </div>
+            {countryCode === "US" ? (
+              <div>
+                <Label htmlFor="state">
+                  State <span className="text-red-500">*</span>
+                </Label>
+                <StateSelect
+                  value={state}
+                  onValueChange={handleStateChange}
+                  placeholder="Select a state..."
+                />
+                {errors.state && (
+                  <p className="text-sm text-red-500 mt-1">{errors.state.message}</p>
+                )}
+              </div>
+            ) : (
+              <div></div>
+            )}
+            <div>
+              <Label htmlFor="country">
+                Country <span className="text-red-500">*</span>
+              </Label>
+              <CountrySelect
+                value={country}
+                onValueChange={handleCountryChange}
+                placeholder="Select a country..."
+                disabled={isLoading}
+              />
+              {errors.country && (
+                <p className="text-sm text-red-500 mt-1">{errors.country.message}</p>
+              )}
+            </div>
+          </div>
+
+          {/* 6. Notes Section */}
           <div>
             <Label htmlFor="notes">
               Notes <span className="text-slate-400">(Optional)</span>
@@ -387,6 +373,20 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add any notes about your trip..."
               rows={3}
+            />
+          </div>
+
+          {/* 7. Itinerary Section */}
+          <div>
+            <Label className="text-base font-medium">Itinerary</Label>
+            <p className="text-sm text-slate-500 mb-3">
+              Add multiple places you plan to visit during your trip.
+            </p>
+            <ItineraryManager
+              itinerary={itinerary}
+              onUpdateItinerary={setItinerary}
+              tripCountry={country}
+              tripCountryCode={countryCode}
             />
           </div>
 
