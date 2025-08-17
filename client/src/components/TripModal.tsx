@@ -21,9 +21,10 @@ interface TripModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   trip?: Trip | null;
+  defaultStatus?: "Past" | "Upcoming" | "Planned" | "Lived";
 }
 
-export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
+export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [country, setCountry] = useState("United States");
@@ -52,7 +53,7 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       country: "",
       countryCode: "",
       state: "",
-      status: "Planned",
+      status: defaultStatus || "Planned",
       startDate: "",
       endDate: "",
     },
@@ -167,7 +168,17 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setNotes(trip.notes || "");
       setItinerary((trip.itinerary as ItineraryItem[]) || []);
     } else {
-      reset();
+      reset({
+        title: "",
+        address: "",
+        city: "",
+        country: "",
+        countryCode: "",
+        state: "",
+        status: defaultStatus || "Planned",
+        startDate: "",
+        endDate: "",
+      });
       setCountry("United States");
       setCountryCode("US");
       setState("");

@@ -150,7 +150,7 @@ export default function Home() {
 
             <div className="flex items-center space-x-4">
               <div className="hidden md:flex items-center space-x-3 text-sm text-slate-600">
-                <span>{user?.email}</span>
+                <span>{user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : user?.email}</span>
               </div>
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
@@ -312,6 +312,7 @@ export default function Home() {
         open={modalOpen}
         onOpenChange={handleModalClose}
         trip={editingTrip}
+        defaultStatus={activeFilter !== "All" ? activeFilter : undefined}
       />
 
       {/* SignUp Modal */}
