@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, MoreVertical, Edit, Trash2, ExternalLink, Calendar, FileText, MapIcon, Plus } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useState, useRef } from "react";
 import type { Trip } from "@shared/schema";
 
 // Helper function to format dates based on precision
@@ -179,6 +181,54 @@ const getImageForDestination = (city: string, country: string): string => {
 
 export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCardProps) {
   const backgroundImage = getImageForDestination(trip.city, trip.country);
+  const isMobile = useIsMobile();
+  const [swipeOffset, setSwipeOffset] = useState(0);
+  const [isActionVisible, setIsActionVisible] = useState<'edit' | 'delete' | null>(null);
+  const startX = useRef(0);
+  const isDragging = useRef(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!isMobile) return;
+    startX.current = e.touches[0].clientX;
+    isDragging.current = true;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isMobile || !isDragging.current) return;
+    const currentX = e.touches[0].clientX;
+    const diff = currentX - startX.current;
+    
+    // Limit swipe distance
+    const maxSwipe = 100;
+    const clampedDiff = Math.max(-maxSwipe, Math.min(maxSwipe, diff));
+    setSwipeOffset(clampedDiff);
+    
+    // Show action hints
+    if (clampedDiff > 30) {
+      setIsActionVisible('edit');
+    } else if (clampedDiff < -30) {
+      setIsActionVisible('delete');
+    } else {
+      setIsActionVisible(null);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (!isMobile || !isDragging.current) return;
+    isDragging.current = false;
+    
+    // Trigger action if swiped far enough
+    if (swipeOffset > 60) {
+      onEdit(trip);
+    } else if (swipeOffset < -60) {
+      onDelete(trip);
+    }
+    
+    // Reset
+    setSwipeOffset(0);
+    setIsActionVisible(null);
+  };
 
   const openItineraryModal = (editingItem?: any) => {
     const params = new URLSearchParams({
@@ -196,92 +246,129 @@ export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCard
 
   if (viewMode === "list") {
     return (
-      <Card className="overflow-hidden hover:shadow-md transition-shadow">
-        <CardContent className="p-4">
-          <div className="flex items-start justify-between">
-            <div className="flex-1 min-w-0">
-              {/* First line: Date, title, and status circle */}
-              <div className="flex items-center gap-2 mb-1">
-                {(trip.startDate || trip.endDate) && (
-                  <span className="text-slate-600 text-sm font-medium shrink-0">
-                    {trip.startDate && trip.endDate 
-                      ? `${formatDateMobile(trip.startDate, trip.startDatePrecision)} - ${formatDateMobile(trip.endDate, trip.endDatePrecision)}`
-                      : formatDateMobile(trip.startDate, trip.startDatePrecision) || formatDateMobile(trip.endDate, trip.endDatePrecision)}
-                  </span>
-                )}
-                <h3 className="font-semibold text-base text-slate-800 truncate flex-1">
-                  {trip.title}
-                </h3>
-                <div 
-                  className={`w-3 h-3 rounded-full shrink-0 ${statusColors[trip.status as keyof typeof statusColors]}`}
-                  title={trip.status}
-                />
-              </div>
-              
-              {/* Second line: Address, state, and country */}
-              <div className="flex items-center gap-1 text-sm text-slate-600">
-                {trip.address && (
-                  <>
-                    <span className="truncate">{trip.address}</span>
-                    <span className="text-slate-400">•</span>
-                  </>
-                )}
-                <span className="truncate">
-                  {trip.city}{trip.state ? `, ${trip.state}` : ""}, {getCountryAbbreviation(trip.country)}
-                </span>
-                {trip.status !== "Lived" && trip.itinerary && trip.itinerary.length > 0 && (
-                  <>
-                    <span className="text-slate-400">•</span>
-                    <span className="text-slate-500 text-xs shrink-0">
-                      {trip.itinerary.length} items
-                    </span>
-                  </>
-                )}
-              </div>
+      <div className="relative overflow-hidden">
+        {/* Swipe action backgrounds */}
+        {isMobile && (
+          <>
+            {/* Edit action background (right swipe) */}
+            <div 
+              className={`absolute inset-y-0 left-0 bg-blue-500 flex items-center justify-start pl-4 transition-opacity duration-200 ${
+                isActionVisible === 'edit' ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{ width: Math.max(0, swipeOffset) }}
+            >
+              <Edit className="h-5 w-5 text-white" />
             </div>
             
-            <div className="flex items-center gap-2 shrink-0 ml-4">
-              {trip.status !== "Lived" && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openItineraryModal()}
-                  className="text-xs hidden sm:flex"
-                >
-                  <Plus className="h-3 w-3 mr-1" />
-                  Add Item
-                </Button>
-              )}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {trip.status !== "Lived" && (
-                    <DropdownMenuItem onClick={() => openItineraryModal()} className="sm:hidden">
-                      <Plus className="mr-2 h-4 w-4" />
-                      Add Itinerary Item
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onClick={() => onEdit(trip)}>
-                    <Edit className="mr-2 h-4 w-4" />
-                    Edit
-                  </DropdownMenuItem>
-                  <DropdownMenuItem 
-                    onClick={() => onDelete(trip)}
-                    className="text-red-600 focus:text-red-600"
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Delete
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+            {/* Delete action background (left swipe) */}
+            <div 
+              className={`absolute inset-y-0 right-0 bg-red-500 flex items-center justify-end pr-4 transition-opacity duration-200 ${
+                isActionVisible === 'delete' ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{ width: Math.max(0, -swipeOffset) }}
+            >
+              <Trash2 className="h-5 w-5 text-white" />
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </>
+        )}
+        
+        <Card 
+          ref={cardRef}
+          className="overflow-hidden hover:shadow-md transition-shadow relative"
+          style={{ 
+            transform: isMobile ? `translateX(${swipeOffset}px)` : 'none',
+            transition: isDragging.current ? 'none' : 'transform 0.2s ease-out'
+          }}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
+          <CardContent className="p-4">
+            <div className="flex items-start justify-between">
+              <div className="flex-1 min-w-0">
+                {/* First line: Date, title, and status circle */}
+                <div className="flex items-center gap-2 mb-1">
+                  {(trip.startDate || trip.endDate) && (
+                    <span className="text-slate-600 text-sm font-medium shrink-0">
+                      {trip.startDate && trip.endDate 
+                        ? `${formatDateMobile(trip.startDate, trip.startDatePrecision)} - ${formatDateMobile(trip.endDate, trip.endDatePrecision)}`
+                        : formatDateMobile(trip.startDate, trip.startDatePrecision) || formatDateMobile(trip.endDate, trip.endDatePrecision)}
+                    </span>
+                  )}
+                  <h3 className="font-semibold text-base text-slate-800 truncate flex-1">
+                    {trip.title}
+                  </h3>
+                  <div 
+                    className={`w-3 h-3 rounded-full shrink-0 ${statusColors[trip.status as keyof typeof statusColors]}`}
+                    title={trip.status}
+                  />
+                </div>
+                
+                {/* Second line: Address, state, and country */}
+                <div className="flex items-center gap-1 text-sm text-slate-600">
+                  {trip.address && (
+                    <>
+                      <span className="truncate">{trip.address}</span>
+                      <span className="text-slate-400">•</span>
+                    </>
+                  )}
+                  <span className="truncate">
+                    {trip.city}{trip.state ? `, ${trip.state}` : ""}, {getCountryAbbreviation(trip.country)}
+                  </span>
+                  {trip.status !== "Lived" && trip.itinerary && trip.itinerary.length > 0 && (
+                    <>
+                      <span className="text-slate-400">•</span>
+                      <span className="text-slate-500 text-xs shrink-0">
+                        {trip.itinerary.length} items
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+              
+              <div className={`flex items-center gap-2 shrink-0 ml-4 ${isMobile ? 'hidden' : ''}`}>
+                {trip.status !== "Lived" && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openItineraryModal()}
+                    className="text-xs hidden sm:flex"
+                  >
+                    <Plus className="h-3 w-3 mr-1" />
+                    Add Item
+                  </Button>
+                )}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                      <MoreVertical className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {trip.status !== "Lived" && (
+                      <DropdownMenuItem onClick={() => openItineraryModal()} className="sm:hidden">
+                        <Plus className="mr-2 h-4 w-4" />
+                        Add Itinerary Item
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem onClick={() => onEdit(trip)}>
+                      <Edit className="mr-2 h-4 w-4" />
+                      Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      onClick={() => onDelete(trip)}
+                      className="text-red-600 focus:text-red-600"
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
