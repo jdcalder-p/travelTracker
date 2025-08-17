@@ -430,18 +430,20 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
           </div>
 
           {/* 7. Itinerary Section */}
-          <div>
-            <Label className="text-base font-medium">Itinerary</Label>
-            <p className="text-sm text-slate-500 mb-3">
-              Add multiple places you plan to visit during your trip.
-            </p>
-            <ItineraryManager
-              itinerary={itinerary}
-              onUpdateItinerary={setItinerary}
-              tripCountry={country}
-              tripCountryCode={countryCode}
-            />
-          </div>
+          {watch("status") !== "Lived" && (
+            <div>
+              <Label className="text-base font-medium">Itinerary</Label>
+              <p className="text-sm text-slate-500 mb-3">
+                Add multiple places you plan to visit during your trip.
+              </p>
+              <ItineraryManager
+                itinerary={itinerary}
+                onUpdateItinerary={setItinerary}
+                tripCountry={country}
+                tripCountryCode={countryCode}
+              />
+            </div>
+          )}
 
           <div className="flex space-x-3 pt-4">
             <Button

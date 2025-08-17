@@ -152,7 +152,7 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
           )}
 
           {/* Itinerary preview */}
-          {trip.itinerary && trip.itinerary.length > 0 && (
+          {trip.status !== "Lived" && trip.itinerary && trip.itinerary.length > 0 && (
             <div>
               <span className="text-slate-500 text-xs truncate">
                 {trip.itinerary.length} itinerary {trip.itinerary.length === 1 ? 'item' : 'items'}
