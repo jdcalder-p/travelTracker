@@ -252,7 +252,7 @@ export default function Home() {
           
           <Button onClick={handleAddTrip} className="shadow-lg hover:shadow-xl">
             <Plus className="h-4 w-4 mr-2" />
-            Add New Trip
+            {activeFilter === "Lived" ? "Add New Lived Location" : "Add New Trip"}
           </Button>
         </div>
 
@@ -290,7 +290,7 @@ export default function Home() {
             </p>
             <Button onClick={handleAddTrip}>
               <Plus className="h-4 w-4 mr-2" />
-              Add Your First Trip
+              {activeFilter === "Lived" ? "Add Your First Lived Location" : "Add Your First Trip"}
             </Button>
           </div>
         )}

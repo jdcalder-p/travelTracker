@@ -175,17 +175,19 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
           )}
         </div>
         
-        <div className="flex justify-center mb-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => openItineraryModal()}
-            className="w-full"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Itinerary Item
-          </Button>
-        </div>
+        {trip.status !== "Lived" && (
+          <div className="flex justify-center mb-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => openItineraryModal()}
+              className="w-full"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Itinerary Item
+            </Button>
+          </div>
+        )}
 
         <div className="flex justify-between items-center">
           <Badge 
