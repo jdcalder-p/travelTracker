@@ -278,7 +278,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
           {/* 2. Start Date, End Date, and Trip Status */}
           {defaultStatus === "Lived" && !trip ? (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 <FlexibleDateInput
                   label="Start Date"
                   value={startDate}
@@ -316,19 +316,21 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
               </div>
             </>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <FlexibleDateInput
-                label="Start Date"
-                value={startDate}
-                onChange={handleStartDateChange}
-                placeholder="e.g., January 2024, Jan 15 2024, or 2024"
-              />
-              <FlexibleDateInput
-                label="End Date"
-                value={endDate}
-                onChange={handleEndDateChange}
-                placeholder="e.g., January 2024, Jan 15 2024, or 2024"
-              />
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <FlexibleDateInput
+                  label="Start Date"
+                  value={startDate}
+                  onChange={handleStartDateChange}
+                  placeholder="e.g., January 2024, Jan 15 2024, or 2024"
+                />
+                <FlexibleDateInput
+                  label="End Date"
+                  value={endDate}
+                  onChange={handleEndDateChange}
+                  placeholder="e.g., January 2024, Jan 15 2024, or 2024"
+                />
+              </div>
               <div>
                 <Label htmlFor="status">
                   Trip Status <span className="text-red-500">*</span>
@@ -351,7 +353,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
                   <p className="text-sm text-red-500 mt-1">{errors.status.message}</p>
                 )}
               </div>
-            </div>
+            </>
           )}
 
           {/* 4. Address */}
