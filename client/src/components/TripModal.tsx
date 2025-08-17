@@ -251,10 +251,10 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       <DialogContent className="sm:max-w-4xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {trip ? "Edit Trip" : "Add New Trip"}
+            {trip ? "Edit Trip" : (defaultStatus === "Lived" ? "Add New Lived Location" : "Add New Trip")}
           </DialogTitle>
           <DialogDescription>
-            {trip ? "Update your trip details below." : "Fill in the details for your new trip."}
+            {trip ? "Update your trip details below." : (defaultStatus === "Lived" ? "Fill in the details for another place you've lived." : "Fill in the details for your new trip.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -276,42 +276,83 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
           </div>
 
           {/* 2. Start Date, End Date, and Trip Status */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <FlexibleDateInput
-              label="Start Date"
-              value={startDate}
-              onChange={handleStartDateChange}
-              placeholder="e.g., January 2024, Jan 15 2024, or 2024"
-            />
-            <FlexibleDateInput
-              label="End Date"
-              value={endDate}
-              onChange={handleEndDateChange}
-              placeholder="e.g., January 2024, Jan 15 2024, or 2024"
-            />
-            <div>
-              <Label htmlFor="status">
-                Trip Status <span className="text-red-500">*</span>
-              </Label>
-              <Select
-                onValueChange={(value) => setValue("status", value as "Past" | "Upcoming" | "Planned" | "Lived")}
-                value={watch("status")}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select status..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Planned">Planned</SelectItem>
-                  <SelectItem value="Upcoming">Upcoming</SelectItem>
-                  <SelectItem value="Past">Past</SelectItem>
-                  <SelectItem value="Lived">Lived</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.status && (
-                <p className="text-sm text-red-500 mt-1">{errors.status.message}</p>
-              )}
+          {defaultStatus === "Lived" && !trip ? (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FlexibleDateInput
+                  label="Start Date"
+                  value={startDate}
+                  onChange={handleStartDateChange}
+                  placeholder="e.g., January 2024, Jan 15 2024, or 2024"
+                />
+                <FlexibleDateInput
+                  label="End Date"
+                  value={endDate}
+                  onChange={handleEndDateChange}
+                  placeholder="e.g., January 2024, Jan 15 2024, or 2024"
+                />
+              </div>
+              <div>
+                <Label htmlFor="status">
+                  Status <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  onValueChange={(value) => setValue("status", value as "Past" | "Upcoming" | "Planned" | "Lived")}
+                  value={watch("status")}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select status..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Planned">Planned</SelectItem>
+                    <SelectItem value="Upcoming">Upcoming</SelectItem>
+                    <SelectItem value="Past">Past</SelectItem>
+                    <SelectItem value="Lived">Lived</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.status && (
+                  <p className="text-sm text-red-500 mt-1">{errors.status.message}</p>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <FlexibleDateInput
+                label="Start Date"
+                value={startDate}
+                onChange={handleStartDateChange}
+                placeholder="e.g., January 2024, Jan 15 2024, or 2024"
+              />
+              <FlexibleDateInput
+                label="End Date"
+                value={endDate}
+                onChange={handleEndDateChange}
+                placeholder="e.g., January 2024, Jan 15 2024, or 2024"
+              />
+              <div>
+                <Label htmlFor="status">
+                  Trip Status <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  onValueChange={(value) => setValue("status", value as "Past" | "Upcoming" | "Planned" | "Lived")}
+                  value={watch("status")}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select status..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Planned">Planned</SelectItem>
+                    <SelectItem value="Upcoming">Upcoming</SelectItem>
+                    <SelectItem value="Past">Past</SelectItem>
+                    <SelectItem value="Lived">Lived</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.status && (
+                  <p className="text-sm text-red-500 mt-1">{errors.status.message}</p>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* 4. Address */}
           <div>
