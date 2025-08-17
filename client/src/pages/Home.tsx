@@ -334,6 +334,10 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-2">
+            <Button onClick={handleAddTrip} className="shadow-lg hover:shadow-xl">
+              <Plus className="h-4 w-4 mr-2" />
+              {activeFilter === "Lived" ? "Add New Lived Location" : "Add New Trip"}
+            </Button>
             <div className="flex items-center border rounded-lg p-1">
               <Button
                 variant={viewMode === "card" ? "default" : "ghost"}
@@ -352,10 +356,6 @@ export default function Home() {
                 <List className="h-4 w-4" />
               </Button>
             </div>
-            <Button onClick={handleAddTrip} className="shadow-lg hover:shadow-xl">
-              <Plus className="h-4 w-4 mr-2" />
-              {activeFilter === "Lived" ? "Add New Lived Location" : "Add New Trip"}
-            </Button>
           </div>
         </div>
 
