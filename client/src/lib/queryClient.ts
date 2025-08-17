@@ -8,18 +8,51 @@ async function throwIfResNotOk(res: Response) {
 }
 
 export async function apiRequest(
+  url: string,
+  options?: {
+    method?: string;
+    body?: string;
+  }
+): Promise<any>;
+export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
-): Promise<Response> {
+): Promise<Response>;
+export async function apiRequest(
+  urlOrMethod: string,
+  urlOrOptions?: string | { method?: string; body?: string },
+  data?: unknown | undefined,
+): Promise<any> {
+  let method: string;
+  let url: string;
+  let body: string | undefined;
+
+  if (typeof urlOrOptions === 'string') {
+    // Old signature: (method, url, data)
+    method = urlOrMethod;
+    url = urlOrOptions;
+    body = data ? JSON.stringify(data) : undefined;
+  } else {
+    // New signature: (url, options)
+    method = urlOrOptions?.method || 'GET';
+    url = urlOrMethod;
+    body = urlOrOptions?.body;
+  }
+
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body,
     credentials: "include",
   });
 
   await throwIfResNotOk(res);
+  
+  if (method === 'GET') {
+    return await res.json();
+  }
+  
   return res;
 }
 
