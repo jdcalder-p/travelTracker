@@ -96,16 +96,7 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
     window.open(url, 'itineraryModal', features);
   };
 
-  const openTripEditModal = () => {
-    const params = new URLSearchParams({
-      mode: 'trip',
-      tripId: trip.id
-    });
-    
-    const url = `${window.location.origin}/?${params.toString()}`;
-    const features = 'width=900,height=800,scrollbars=yes,resizable=yes,toolbar=no,menubar=no,location=no';
-    window.open(url, 'tripModal', features);
-  };
+  
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
@@ -192,7 +183,7 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={openTripEditModal}>
+              <DropdownMenuItem onClick={() => onEdit(trip)}>
                 <Edit className="mr-2 h-4 w-4" />
                 Edit
               </DropdownMenuItem>
