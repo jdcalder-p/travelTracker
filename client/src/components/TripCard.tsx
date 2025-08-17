@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, MoreVertical, Edit, Trash2, ExternalLink, Calendar, FileText, MapIcon } from "lucide-react";
+import { MapPin, MoreVertical, Edit, Trash2, ExternalLink, Calendar, FileText, MapIcon, Plus } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Trip } from "@shared/schema";
 
@@ -80,6 +80,31 @@ const getImageForDestination = (city: string, country: string): string => {
 export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
   const backgroundImage = getImageForDestination(trip.city, trip.country);
 
+  const openItineraryModal = (editingItem?: any) => {
+    const params = new URLSearchParams({
+      mode: 'itinerary',
+      tripId: trip.id,
+      tripCountry: trip.country,
+      tripCountryCode: trip.countryCode || 'US',
+      ...(editingItem && { editingItemId: editingItem.id })
+    });
+    
+    const url = `${window.location.origin}/?${params.toString()}`;
+    const features = 'width=800,height=700,scrollbars=yes,resizable=yes,toolbar=no,menubar=no,location=no';
+    window.open(url, 'itineraryModal', features);
+  };
+
+  const openTripEditModal = () => {
+    const params = new URLSearchParams({
+      mode: 'trip',
+      tripId: trip.id
+    });
+    
+    const url = `${window.location.origin}/?${params.toString()}`;
+    const features = 'width=900,height=800,scrollbars=yes,resizable=yes,toolbar=no,menubar=no,location=no';
+    window.open(url, 'tripModal', features);
+  };
+
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
       <div 
@@ -148,6 +173,18 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
           )}
         </div>
         
+        <div className="flex justify-center mb-3">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => openItineraryModal()}
+            className="w-full"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add Itinerary Item
+          </Button>
+        </div>
+
         <div className="flex justify-between items-center">
           <Badge 
             variant="outline" 
@@ -163,7 +200,7 @@ export function TripCard({ trip, onEdit, onDelete }: TripCardProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => onEdit(trip)}>
+              <DropdownMenuItem onClick={openTripEditModal}>
                 <Edit className="mr-2 h-4 w-4" />
                 Edit
               </DropdownMenuItem>

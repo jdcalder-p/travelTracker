@@ -1,22 +1,6 @@
-import { Check, ChevronsUpDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { SearchableSelect } from "./SearchableSelect";
 
-const US_STATES = [
+const states = [
   { value: "AL", label: "Alabama" },
   { value: "AK", label: "Alaska" },
   { value: "AZ", label: "Arizona" },
@@ -71,57 +55,28 @@ const US_STATES = [
 ];
 
 interface StateSelectProps {
-  value?: string;
-  onValueChange: (value: string) => void;
+  value: string;
+  onValueChange: (stateValue: string) => void;
   placeholder?: string;
+  className?: string;
+  disabled?: boolean;
 }
 
-export function StateSelect({ value, onValueChange, placeholder = "Select state..." }: StateSelectProps) {
-  const [open, setOpen] = useState(false);
-
-  const selectedState = US_STATES.find((state) => state.value === value);
-
+export function StateSelect({
+  value,
+  onValueChange,
+  placeholder = "Select a state...",
+  className,
+  disabled = false
+}: StateSelectProps) {
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          className="w-full justify-between font-normal"
-        >
-          {selectedState ? selectedState.label : placeholder}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-full p-0" align="start">
-        <Command>
-          <CommandInput placeholder="Search states..." />
-          <CommandList>
-            <CommandEmpty>No state found.</CommandEmpty>
-            <CommandGroup>
-              {US_STATES.map((state) => (
-                <CommandItem
-                  key={state.value}
-                  value={state.label}
-                  onSelect={() => {
-                    onValueChange(state.value);
-                    setOpen(false);
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      value === state.value ? "opacity-100" : "opacity-0"
-                    )}
-                  />
-                  {state.label}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
+    <SearchableSelect
+      value={value}
+      onValueChange={onValueChange}
+      options={states}
+      placeholder={placeholder}
+      className={className}
+      disabled={disabled}
+    />
   );
 }
