@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Globe, Calendar, CheckCircle, Lightbulb, Plus, LogOut, User } from "lucide-react";
 import { TripModal } from "@/components/TripModal";
@@ -153,9 +154,12 @@ export default function Home() {
                 <span>{user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : user?.email}</span>
               </div>
               <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm font-medium">{userInitials}</span>
-                </div>
+                <Avatar className="w-8 h-8">
+                  <AvatarImage src={user?.profileImageUrl || undefined} />
+                  <AvatarFallback className="bg-primary text-white text-sm font-medium">
+                    {userInitials}
+                  </AvatarFallback>
+                </Avatar>
                 <Button 
                   variant="outline" 
                   onClick={() => setProfileModalOpen(true)}
