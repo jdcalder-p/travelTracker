@@ -1,5 +1,5 @@
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, User, Mail, Phone, MapPin, Calendar, Globe } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { apiRequest } from "@/lib/queryClient";
 
 interface ProfileModalProps {
   open: boolean;
@@ -104,10 +105,35 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
     }
   };
 
-  const handleSave = () => {
-    // TODO: Implement API call to save profile data
-    console.log("Saving profile data:", profileData);
-    onOpenChange(false);
+  useEffect(() => {
+    if (open) {
+      // Load existing profile data when modal opens
+      apiRequest("/api/profile")
+        .then((data) => {
+          if (data) {
+            setProfileData(prev => ({
+              ...prev,
+              ...data,
+              email: user?.email || data.email || ""
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error("Error loading profile:", error);
+        });
+    }
+  }, [open, user?.email]);
+
+  const handleSave = async () => {
+    try {
+      await apiRequest("/api/profile", {
+        method: "PUT",
+        body: JSON.stringify(profileData)
+      });
+      onOpenChange(false);
+    } catch (error) {
+      console.error("Error saving profile:", error);
+    }
   };
 
   return (
