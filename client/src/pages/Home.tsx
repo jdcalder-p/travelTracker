@@ -191,58 +191,58 @@ export default function Home() {
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
             <Card>
-              <CardContent className="p-6">
+              <CardContent className="p-4 md:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-slate-600">Past Trips</p>
-                    <p className="text-2xl font-bold text-slate-800">{stats.past}</p>
+                    <p className="text-xs md:text-sm font-medium text-slate-600">Past Trips</p>
+                    <p className="text-xl md:text-2xl font-bold text-slate-800">{stats.past}</p>
                   </div>
-                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                    <CheckCircle className="h-6 w-6 text-green-600" />
+                  <div className="w-8 h-8 md:w-12 md:h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                    <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-green-600" />
                   </div>
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-6">
+              <CardContent className="p-4 md:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-slate-600">Upcoming</p>
-                    <p className="text-2xl font-bold text-slate-800">{stats.upcoming}</p>
+                    <p className="text-xs md:text-sm font-medium text-slate-600">Upcoming</p>
+                    <p className="text-xl md:text-2xl font-bold text-slate-800">{stats.upcoming}</p>
                   </div>
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Calendar className="h-6 w-6 text-blue-600" />
+                  <div className="w-8 h-8 md:w-12 md:h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <Calendar className="h-4 w-4 md:h-6 md:w-6 text-blue-600" />
                   </div>
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-6">
+              <CardContent className="p-4 md:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-slate-600">Planned</p>
-                    <p className="text-2xl font-bold text-slate-800">{stats.planned}</p>
+                    <p className="text-xs md:text-sm font-medium text-slate-600">Lived</p>
+                    <p className="text-xl md:text-2xl font-bold text-slate-800">{stats.lived}</p>
                   </div>
-                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                    <Lightbulb className="h-6 w-6 text-purple-600" />
+                  <div className="w-8 h-8 md:w-12 md:h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                    <Globe className="h-4 w-4 md:h-6 md:w-6 text-orange-600" />
                   </div>
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-6">
+              <CardContent className="p-4 md:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-slate-600">Lived</p>
-                    <p className="text-2xl font-bold text-slate-800">{stats.lived}</p>
+                    <p className="text-xs md:text-sm font-medium text-slate-600">Planned</p>
+                    <p className="text-xl md:text-2xl font-bold text-slate-800">{stats.planned}</p>
                   </div>
-                  <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                    <Globe className="h-6 w-6 text-orange-600" />
+                  <div className="w-8 h-8 md:w-12 md:h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <Lightbulb className="h-4 w-4 md:h-6 md:w-6 text-purple-600" />
                   </div>
                 </div>
               </CardContent>
@@ -252,15 +252,18 @@ export default function Home() {
 
         {/* Filter Tabs and Add Button */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1 sm:gap-2 w-full sm:w-auto">
             {["All", "Past", "Upcoming", "Planned", "Lived"].map((filter) => (
               <Button
                 key={filter}
                 variant={activeFilter === filter ? "default" : "outline"}
                 size="sm"
+                className="text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-2 flex-1 sm:flex-none min-w-0"
                 onClick={() => setActiveFilter(filter as TripStatus)}
               >
-                {filter} {filter !== "All" && `(${filter === "Past" ? stats.past : filter === "Upcoming" ? stats.upcoming : filter === "Planned" ? stats.planned : stats.lived})`}
+                <span className="truncate">
+                  {filter} {filter !== "All" && `(${filter === "Past" ? stats.past : filter === "Upcoming" ? stats.upcoming : filter === "Planned" ? stats.planned : stats.lived})`}
+                </span>
               </Button>
             ))}
           </div>
