@@ -37,6 +37,36 @@ export function SearchableSelect({
 
   const selectedOption = options.find(option => option.value === value);
 
+  // Clear search value when dropdown closes
+  useEffect(() => {
+    if (!open) {
+      setSearchValue("");
+    }
+  }, [open]);
+
+  // Handle keyboard events on the trigger button
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (disabled) return;
+    
+    // Open dropdown and start filtering when user types
+    if (!open && (e.key.length === 1 || e.key === 'Backspace')) {
+      setOpen(true);
+      if (e.key.length === 1) {
+        setSearchValue(e.key);
+      }
+    }
+    // Open dropdown on Enter or Space
+    else if (!open && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      setOpen(true);
+    }
+    // Close on Escape
+    else if (open && e.key === 'Escape') {
+      setOpen(false);
+      setSearchValue("");
+    }
+  };
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -46,6 +76,7 @@ export function SearchableSelect({
           aria-expanded={open}
           className={cn("w-full justify-between", className)}
           disabled={disabled}
+          onKeyDown={handleKeyDown}
         >
           {selectedOption ? selectedOption.label : placeholder}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -57,6 +88,7 @@ export function SearchableSelect({
             placeholder={`Search ${placeholder.toLowerCase()}...`}
             value={searchValue}
             onValueChange={setSearchValue}
+            autoFocus={true}
           />
           <CommandList>
             <CommandEmpty>No options found.</CommandEmpty>
