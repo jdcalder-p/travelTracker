@@ -202,11 +202,18 @@ export class DatabaseStorage implements IStorage {
 
   async saveUserProfile(userId: string, profileData: any): Promise<any> {
     try {
+      const updateData: any = {
+        profileData: JSON.stringify(profileData),
+        name: `${profileData.firstName} ${profileData.lastName}`.trim() || null
+      };
+
+      // If a profile photo is provided, save it as the user's profile image URL
+      if (profileData.profilePhoto) {
+        updateData.profileImageUrl = profileData.profilePhoto;
+      }
+
       await db.update(users)
-        .set({ 
-          profileData: JSON.stringify(profileData),
-          name: `${profileData.firstName} ${profileData.lastName}`.trim() || null
-        })
+        .set(updateData)
         .where(eq(users.id, userId));
 
       return profileData;

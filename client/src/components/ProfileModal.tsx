@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, User, Mail, Phone, MapPin, Calendar, Globe } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface ProfileModalProps {
   open: boolean;
@@ -40,6 +41,7 @@ interface ProfileData {
 
 export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [profileData, setProfileData] = useState<ProfileData>({
@@ -130,6 +132,10 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
         method: "PUT",
         body: JSON.stringify(profileData)
       });
+      
+      // Refresh the auth user data to update the profile image
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      
       onOpenChange(false);
     } catch (error) {
       console.error("Error saving profile:", error);
