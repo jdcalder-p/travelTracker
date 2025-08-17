@@ -108,7 +108,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
   useEffect(() => {
     if (open) {
       // Load existing profile data when modal opens
-      apiRequest("/api/profile")
+      apiRequest("/api/profile", { method: "GET" })
         .then((data) => {
           if (data) {
             setProfileData(prev => ({
@@ -150,9 +150,9 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
           {/* Profile Photo */}
           <div className="flex flex-col items-center space-y-4">
             <Avatar className="w-24 h-24">
-              <AvatarImage src={profileData.profilePhoto || user?.profileImage} />
+              <AvatarImage src={profileData.profilePhoto || user?.profileImageUrl || undefined} />
               <AvatarFallback className="text-lg">
-                {user?.name?.charAt(0) || "U"}
+                {(user?.firstName || user?.email)?.charAt(0) || "U"}
               </AvatarFallback>
             </Avatar>
             <Button

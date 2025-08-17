@@ -8,7 +8,7 @@ import {
   type UpdateTrip,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 
 // Helper function to normalize flexible date strings to Date objects
 function parseFlexibleDate(dateStr: string): Date | null {
@@ -120,7 +120,7 @@ export class DatabaseStorage implements IStorage {
 
   // Trip operations
   async getUserTrips(userId: string): Promise<Trip[]> {
-    return await db.select().from(trips).where(eq(trips.userId, userId)).orderBy(trips.createdAt);
+    return await db.select().from(trips).where(eq(trips.userId, userId)).orderBy(desc(trips.createdAt));
   }
 
   async createTrip(userId: string, trip: InsertTrip): Promise<Trip> {
@@ -175,7 +175,7 @@ export class DatabaseStorage implements IStorage {
           )
         );
 
-      return deleted.rowsAffected > 0;
+      return Array.isArray(deleted) ? deleted.length > 0 : Boolean(deleted);
     } catch (error) {
       console.error("Error deleting trip:", error);
       throw error;

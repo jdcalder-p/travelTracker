@@ -3,7 +3,6 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertTripSchema, updateTripSchema } from "@shared/schema";
-import { apiRequest } from "../client/src/lib/queryClient";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
