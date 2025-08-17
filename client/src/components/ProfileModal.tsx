@@ -185,18 +185,32 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
               />
             </div>
 
-            <div>
-              <Label htmlFor="phone" className="flex items-center space-x-2">
-                <Phone className="h-4 w-4" />
-                <span>Phone Number</span>
-              </Label>
-              <Input
-                id="phone"
-                type="tel"
-                value={profileData.phone}
-                onChange={(e) => handleInputChange("phone", e.target.value)}
-                placeholder="Enter your phone number"
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="dateOfBirth" className="flex items-center space-x-2">
+                  <Calendar className="h-4 w-4" />
+                  <span>Date of Birth</span>
+                </Label>
+                <Input
+                  id="dateOfBirth"
+                  type="date"
+                  value={profileData.dateOfBirth}
+                  onChange={(e) => handleInputChange("dateOfBirth", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="phone" className="flex items-center space-x-2">
+                  <Phone className="h-4 w-4" />
+                  <span>Phone Number</span>
+                </Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={profileData.phone}
+                  onChange={(e) => handleInputChange("phone", e.target.value)}
+                  placeholder="Enter your phone number"
+                />
+              </div>
             </div>
 
             <div>
@@ -209,19 +223,6 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
                 value={profileData.location}
                 onChange={(e) => handleInputChange("location", e.target.value)}
                 placeholder="Enter your city, country"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="dateOfBirth" className="flex items-center space-x-2">
-                <Calendar className="h-4 w-4" />
-                <span>Date of Birth</span>
-              </Label>
-              <Input
-                id="dateOfBirth"
-                type="date"
-                value={profileData.dateOfBirth}
-                onChange={(e) => handleInputChange("dateOfBirth", e.target.value)}
               />
             </div>
 
