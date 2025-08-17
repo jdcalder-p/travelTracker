@@ -29,6 +29,103 @@ function formatDateWithPrecision(dateStr: string | null, precision: string | nul
   }
 }
 
+// Helper function to format dates in MM/YY format for mobile
+function formatDateMobile(dateStr: string | null, precision: string | null): string {
+  if (!dateStr) return "";
+  
+  try {
+    let date: Date;
+    
+    if (precision === "year") {
+      // For year only, use January 1st of that year
+      date = new Date(`${dateStr}-01-01`);
+    } else if (precision === "month-year") {
+      // Handle various month-year formats
+      if (dateStr.includes("/")) {
+        // Format like "01/2024"
+        date = new Date(dateStr);
+      } else {
+        // Format like "January 2024"
+        date = new Date(dateStr);
+      }
+    } else {
+      // Full date
+      date = new Date(dateStr);
+    }
+    
+    if (!isNaN(date.getTime())) {
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = String(date.getFullYear()).slice(-2);
+      return `${month}/${year}`;
+    }
+  } catch (error) {
+    // Fallback for any parsing issues
+  }
+  
+  return dateStr;
+}
+
+// Helper function to get country abbreviation
+function getCountryAbbreviation(country: string): string {
+  const countryMap: { [key: string]: string } = {
+    "United States": "US",
+    "United Kingdom": "UK", 
+    "Canada": "CA",
+    "Australia": "AU",
+    "Germany": "DE",
+    "France": "FR",
+    "Italy": "IT",
+    "Spain": "ES",
+    "Japan": "JP",
+    "China": "CN",
+    "India": "IN",
+    "Brazil": "BR",
+    "Mexico": "MX",
+    "Argentina": "AR",
+    "Netherlands": "NL",
+    "Belgium": "BE",
+    "Switzerland": "CH",
+    "Austria": "AT",
+    "Sweden": "SE",
+    "Norway": "NO",
+    "Denmark": "DK",
+    "Finland": "FI",
+    "Poland": "PL",
+    "Czech Republic": "CZ",
+    "Hungary": "HU",
+    "Portugal": "PT",
+    "Greece": "GR",
+    "Turkey": "TR",
+    "Russia": "RU",
+    "South Korea": "KR",
+    "Thailand": "TH",
+    "Vietnam": "VN",
+    "Singapore": "SG",
+    "Malaysia": "MY",
+    "Indonesia": "ID",
+    "Philippines": "PH",
+    "New Zealand": "NZ",
+    "South Africa": "ZA",
+    "Egypt": "EG",
+    "Morocco": "MA",
+    "Kenya": "KE",
+    "Nigeria": "NG",
+    "Israel": "IL",
+    "United Arab Emirates": "AE",
+    "Saudi Arabia": "SA",
+    "Chile": "CL",
+    "Peru": "PE",
+    "Colombia": "CO",
+    "Ecuador": "EC",
+    "Uruguay": "UY",
+    "Paraguay": "PY",
+    "Bolivia": "BO",
+    "Venezuela": "VE"
+  };
+  
+  return countryMap[country] || country;
+}
+
 interface TripCardProps {
   trip: Trip;
   onEdit: (trip: Trip) => void;
@@ -101,37 +198,42 @@ export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCard
     return (
       <Card className="overflow-hidden hover:shadow-md transition-shadow">
         <CardContent className="p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-start justify-between">
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-3 mb-1">
-                <Badge 
-                  className={`${statusColors[trip.status as keyof typeof statusColors]} text-white text-xs px-2 py-1 shrink-0`}
-                >
-                  {trip.status}
-                </Badge>
-                <h3 className="font-semibold text-lg text-slate-800 truncate">
+              {/* First line: Date, title, and status circle */}
+              <div className="flex items-center gap-2 mb-1">
+                {(trip.startDate || trip.endDate) && (
+                  <span className="text-slate-600 text-sm font-medium shrink-0">
+                    {trip.startDate && trip.endDate 
+                      ? `${formatDateMobile(trip.startDate, trip.startDatePrecision)} - ${formatDateMobile(trip.endDate, trip.endDatePrecision)}`
+                      : formatDateMobile(trip.startDate, trip.startDatePrecision) || formatDateMobile(trip.endDate, trip.endDatePrecision)}
+                  </span>
+                )}
+                <h3 className="font-semibold text-base text-slate-800 truncate flex-1">
                   {trip.title}
                 </h3>
+                <div 
+                  className={`w-3 h-3 rounded-full shrink-0 ${statusColors[trip.status as keyof typeof statusColors]}`}
+                  title={trip.status}
+                />
               </div>
-              <div className="flex items-center gap-4 text-sm text-slate-600">
-                <span className="truncate">
-                  {trip.city}{trip.state ? `, ${trip.state}` : ""}, {trip.country}
-                </span>
-                {(trip.startDate || trip.endDate) && (
+              
+              {/* Second line: Address, state, and country */}
+              <div className="flex items-center gap-1 text-sm text-slate-600">
+                {trip.address && (
                   <>
+                    <span className="truncate">{trip.address}</span>
                     <span className="text-slate-400">•</span>
-                    <span className="text-slate-500 text-xs truncate">
-                      {trip.startDate && trip.endDate 
-                        ? `${formatDateWithPrecision(trip.startDate, trip.startDatePrecision)} - ${formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}`
-                        : formatDateWithPrecision(trip.startDate, trip.startDatePrecision) || formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}
-                    </span>
                   </>
                 )}
+                <span className="truncate">
+                  {trip.city}{trip.state ? `, ${trip.state}` : ""}, {getCountryAbbreviation(trip.country)}
+                </span>
                 {trip.status !== "Lived" && trip.itinerary && trip.itinerary.length > 0 && (
                   <>
                     <span className="text-slate-400">•</span>
-                    <span className="text-slate-500 text-xs truncate">
-                      {trip.itinerary.length} itinerary {trip.itinerary.length === 1 ? 'item' : 'items'}
+                    <span className="text-slate-500 text-xs shrink-0">
+                      {trip.itinerary.length} items
                     </span>
                   </>
                 )}
@@ -144,7 +246,7 @@ export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCard
                   variant="outline"
                   size="sm"
                   onClick={() => openItineraryModal()}
-                  className="text-xs"
+                  className="text-xs hidden sm:flex"
                 >
                   <Plus className="h-3 w-3 mr-1" />
                   Add Item
@@ -157,6 +259,12 @@ export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCard
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  {trip.status !== "Lived" && (
+                    <DropdownMenuItem onClick={() => openItineraryModal()} className="sm:hidden">
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Itinerary Item
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={() => onEdit(trip)}>
                     <Edit className="mr-2 h-4 w-4" />
                     Edit
