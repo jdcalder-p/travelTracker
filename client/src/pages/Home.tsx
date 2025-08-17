@@ -13,7 +13,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import type { Trip } from "@shared/schema";
 
-type TripStatus = "All" | "Past" | "Upcoming" | "Planned";
+type TripStatus = "All" | "Past" | "Upcoming" | "Planned" | "Lived";
 
 export default function Home() {
   const { user, isLoading: authLoading } = useAuth();
@@ -88,6 +88,7 @@ export default function Home() {
     past: trips.filter((trip) => trip.status === "Past").length,
     upcoming: trips.filter((trip) => trip.status === "Upcoming").length,
     planned: trips.filter((trip) => trip.status === "Planned").length,
+    lived: trips.filter((trip) => trip.status === "Lived").length,
   };
 
   const handleEditTrip = (trip: Trip) => {
@@ -175,7 +176,7 @@ export default function Home() {
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <Card>
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
@@ -217,20 +218,34 @@ export default function Home() {
                 </div>
               </CardContent>
             </Card>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-slate-600">Lived</p>
+                    <p className="text-2xl font-bold text-slate-800">{stats.lived}</p>
+                  </div>
+                  <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                    <Globe className="h-6 w-6 text-orange-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
 
         {/* Filter Tabs and Add Button */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
           <div className="flex flex-wrap gap-2">
-            {["All", "Past", "Upcoming", "Planned"].map((filter) => (
+            {["All", "Past", "Upcoming", "Planned", "Lived"].map((filter) => (
               <Button
                 key={filter}
                 variant={activeFilter === filter ? "default" : "outline"}
                 size="sm"
                 onClick={() => setActiveFilter(filter as TripStatus)}
               >
-                {filter} {filter !== "All" && `(${filter === "Past" ? stats.past : filter === "Upcoming" ? stats.upcoming : stats.planned})`}
+                {filter} {filter !== "All" && `(${filter === "Past" ? stats.past : filter === "Upcoming" ? stats.upcoming : filter === "Planned" ? stats.planned : stats.lived})`}
               </Button>
             ))}
           </div>

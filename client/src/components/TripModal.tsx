@@ -152,7 +152,7 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
       setValue("country", trip.country);
       setValue("countryCode", trip.countryCode);
       setValue("state", trip.state || "");
-      setValue("status", trip.status as "Past" | "Upcoming" | "Planned");
+      setValue("status", trip.status as "Past" | "Upcoming" | "Planned" | "Lived");
       setValue("startDate", trip.startDate || "");
       setValue("endDate", trip.endDate || "");
       setValue("notes", trip.notes || "");
@@ -283,7 +283,7 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
                 Trip Status <span className="text-red-500">*</span>
               </Label>
               <Select
-                onValueChange={(value) => setValue("status", value as "Past" | "Upcoming" | "Planned")}
+                onValueChange={(value) => setValue("status", value as "Past" | "Upcoming" | "Planned" | "Lived")}
                 value={watch("status")}
               >
                 <SelectTrigger>
@@ -293,6 +293,7 @@ export function TripModal({ open, onOpenChange, trip }: TripModalProps) {
                   <SelectItem value="Planned">Planned</SelectItem>
                   <SelectItem value="Upcoming">Upcoming</SelectItem>
                   <SelectItem value="Past">Past</SelectItem>
+                  <SelectItem value="Lived">Lived</SelectItem>
                 </SelectContent>
               </Select>
               {errors.status && (

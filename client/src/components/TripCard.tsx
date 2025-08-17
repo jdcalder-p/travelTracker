@@ -39,12 +39,14 @@ const statusColors = {
   Past: "bg-green-500",
   Upcoming: "bg-blue-500",
   Planned: "bg-purple-500",
+  Lived: "bg-orange-500",
 };
 
 const statusBadgeColors = {
   Past: "bg-green-100 text-green-800 border-green-200",
   Upcoming: "bg-blue-100 text-blue-800 border-blue-200", 
   Planned: "bg-purple-100 text-purple-800 border-purple-200",
+  Lived: "bg-orange-100 text-orange-800 border-orange-200",
 };
 
 // Beautiful travel images for different destinations
