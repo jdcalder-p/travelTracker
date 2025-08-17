@@ -167,7 +167,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteTrip(userId: string, tripId: string): Promise<boolean> {
     try {
-      const deleted = await this.db.delete(trips)
+      const deleted = await db.delete(trips)
         .where(
           and(
             eq(trips.id, tripId),
@@ -184,7 +184,7 @@ export class DatabaseStorage implements IStorage {
 
   async getUserProfile(userId: string): Promise<any> {
     try {
-      const result = await this.db.select()
+      const result = await db.select()
         .from(users)
         .where(eq(users.id, userId))
         .limit(1);
@@ -202,7 +202,7 @@ export class DatabaseStorage implements IStorage {
 
   async saveUserProfile(userId: string, profileData: any): Promise<any> {
     try {
-      await this.db.update(users)
+      await db.update(users)
         .set({ 
           profileData: JSON.stringify(profileData),
           name: `${profileData.firstName} ${profileData.lastName}`.trim() || null
