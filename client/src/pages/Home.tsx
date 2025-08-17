@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Globe, Calendar, CheckCircle, Lightbulb, Plus, LogOut } from "lucide-react";
+import { Globe, Calendar, CheckCircle, Lightbulb, Plus, LogOut, User } from "lucide-react";
 import { TripModal } from "@/components/TripModal";
 import { TripCard } from "@/components/TripCard";
+import { SignUpModal } from "@/components/SignUpModal";
+import { ProfileModal } from "@/components/ProfileModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -19,12 +21,14 @@ export default function Home() {
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const [activeFilter, setActiveFilter] = useState<TripStatus>("All");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTrip, setEditingTrip] = useState<Trip | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
+  const [signUpModalOpen, setSignUpModalOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -143,7 +147,7 @@ export default function Home() {
               <Globe className="h-8 w-8 text-primary" />
               <span className="text-xl font-bold text-slate-800">TravelTracker</span>
             </div>
-            
+
             <div className="flex items-center space-x-4">
               <div className="hidden md:flex items-center space-x-3 text-sm text-slate-600">
                 <span>{user?.email}</span>
@@ -152,6 +156,13 @@ export default function Home() {
                 <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
                   <span className="text-white text-sm font-medium">{userInitials}</span>
                 </div>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setProfileModalOpen(true)}
+                >
+                  <User className="h-4 w-4 mr-2" />
+                  Profile
+                </Button>
                 <Button variant="ghost" size="sm" asChild>
                   <a href="/api/logout">
                     <LogOut className="h-4 w-4 mr-2" />
@@ -190,7 +201,7 @@ export default function Home() {
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
@@ -204,7 +215,7 @@ export default function Home() {
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
@@ -218,7 +229,7 @@ export default function Home() {
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
@@ -249,7 +260,7 @@ export default function Home() {
               </Button>
             ))}
           </div>
-          
+
           <Button onClick={handleAddTrip} className="shadow-lg hover:shadow-xl">
             <Plus className="h-4 w-4 mr-2" />
             {activeFilter === "Lived" ? "Add New Lived Location" : "Add New Trip"}
@@ -301,6 +312,18 @@ export default function Home() {
         open={modalOpen}
         onOpenChange={handleModalClose}
         trip={editingTrip}
+      />
+
+      {/* SignUp Modal */}
+      <SignUpModal
+        open={signUpModalOpen}
+        onOpenChange={setSignUpModalOpen}
+      />
+
+      {/* Profile Modal */}
+      <ProfileModal
+        open={profileModalOpen}
+        onOpenChange={setProfileModalOpen}
       />
 
       {/* Delete Confirmation Dialog */}
