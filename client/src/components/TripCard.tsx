@@ -132,6 +132,7 @@ interface TripCardProps {
   trip: Trip;
   onEdit: (trip: Trip) => void;
   onDelete: (trip: Trip) => void;
+  onViewDetails: (trip: Trip) => void;
   viewMode?: "card" | "list";
 }
 
@@ -179,7 +180,7 @@ const getImageForDestination = (city: string, country: string): string => {
   }
 };
 
-export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCardProps) {
+export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "card" }: TripCardProps) {
   const backgroundImage = getImageForDestination(trip.city, trip.country);
   const isMobile = useIsMobile();
   const [swipeOffset, setSwipeOffset] = useState(0);
@@ -283,7 +284,7 @@ export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCard
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
-          <CardContent className="p-4">
+          <CardContent className="p-4 cursor-pointer" onClick={() => onViewDetails(trip)}>
             <div className="flex items-start justify-between">
               <div className="flex-1 min-w-0">
                 {/* First line: Date, title, and status circle */}
@@ -326,12 +327,15 @@ export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCard
                 </div>
               </div>
               
-              <div className={`flex items-center gap-2 shrink-0 ml-4 ${isMobile ? 'hidden' : ''}`}>
+              <div className={`flex items-center gap-2 shrink-0 ml-4 ${isMobile ? 'hidden' : ''}`} onClick={(e) => e.stopPropagation()}>
                 {trip.status !== "Lived" && (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => openItineraryModal()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openItineraryModal();
+                    }}
                     className="text-xs hidden sm:flex"
                   >
                     <Plus className="h-3 w-3 mr-1" />
@@ -373,7 +377,7 @@ export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCard
   }
 
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-shadow">
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer" onClick={() => onViewDetails(trip)}>
       <div 
         className="h-48 bg-cover bg-center relative"
         style={{ backgroundImage: `url(${backgroundImage})` }}
@@ -440,7 +444,10 @@ export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCard
             <Button
               variant="outline"
               size="sm"
-              onClick={() => openItineraryModal()}
+              onClick={(e) => {
+                e.stopPropagation();
+                openItineraryModal();
+              }}
               className="w-full"
             >
               <Plus className="h-4 w-4 mr-2" />
@@ -449,7 +456,7 @@ export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCard
           </div>
         )}
 
-        <div className="flex justify-end items-center">
+        <div className="flex justify-end items-center" onClick={(e) => e.stopPropagation()}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
