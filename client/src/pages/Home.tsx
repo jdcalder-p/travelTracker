@@ -191,69 +191,133 @@ export default function Home() {
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
-            <Card>
-              <CardContent className="p-4 md:p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs md:text-sm font-medium text-slate-600">Past Trips</p>
-                    <p className="text-xl md:text-2xl font-bold text-slate-800">{stats.past}</p>
+          <div className="mb-8">
+            {/* Mobile: 2x2 grid with specific order */}
+            <div className="grid grid-cols-2 gap-4 lg:hidden">
+              {/* First row: Past Trips and Upcoming */}
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium text-slate-600">Past Trips</p>
+                      <p className="text-xl font-bold text-slate-800">{stats.past}</p>
+                    </div>
+                    <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                      <CheckCircle className="h-4 w-4 text-green-600" />
+                    </div>
                   </div>
-                  <div className="w-8 h-8 md:w-12 md:h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                    <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-green-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardContent className="p-4 md:p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs md:text-sm font-medium text-slate-600">Upcoming</p>
-                    <p className="text-xl md:text-2xl font-bold text-slate-800">{stats.upcoming}</p>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium text-slate-600">Upcoming</p>
+                      <p className="text-xl font-bold text-slate-800">{stats.upcoming}</p>
+                    </div>
+                    <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <Calendar className="h-4 w-4 text-blue-600" />
+                    </div>
                   </div>
-                  <div className="w-8 h-8 md:w-12 md:h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Calendar className="h-4 w-4 md:h-6 md:w-6 text-blue-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardContent className="p-4 md:p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs md:text-sm font-medium text-slate-600">Lived</p>
-                    <p className="text-xl md:text-2xl font-bold text-slate-800">{stats.lived}</p>
+              {/* Second row: Lived and Planned */}
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium text-slate-600">Lived</p>
+                      <p className="text-xl font-bold text-slate-800">{stats.lived}</p>
+                    </div>
+                    <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <Globe className="h-4 w-4 text-orange-600" />
+                    </div>
                   </div>
-                  <div className="w-8 h-8 md:w-12 md:h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                    <Globe className="h-4 w-4 md:h-6 md:w-6 text-orange-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardContent className="p-4 md:p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs md:text-sm font-medium text-slate-600">Planned</p>
-                    <p className="text-xl md:text-2xl font-bold text-slate-800">{stats.planned}</p>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium text-slate-600">Planned</p>
+                      <p className="text-xl font-bold text-slate-800">{stats.planned}</p>
+                    </div>
+                    <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                      <Lightbulb className="h-4 w-4 text-purple-600" />
+                    </div>
                   </div>
-                  <div className="w-8 h-8 md:w-12 md:h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                    <Lightbulb className="h-4 w-4 md:h-6 md:w-6 text-purple-600" />
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Desktop: Single row */}
+            <div className="hidden lg:grid lg:grid-cols-4 gap-6">
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-slate-600">Past Trips</p>
+                      <p className="text-2xl font-bold text-slate-800">{stats.past}</p>
+                    </div>
+                    <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                      <CheckCircle className="h-6 w-6 text-green-600" />
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-slate-600">Upcoming</p>
+                      <p className="text-2xl font-bold text-slate-800">{stats.upcoming}</p>
+                    </div>
+                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <Calendar className="h-6 w-6 text-blue-600" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-slate-600">Lived</p>
+                      <p className="text-2xl font-bold text-slate-800">{stats.lived}</p>
+                    </div>
+                    <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <Globe className="h-6 w-6 text-orange-600" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-slate-600">Planned</p>
+                      <p className="text-2xl font-bold text-slate-800">{stats.planned}</p>
+                    </div>
+                    <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                      <Lightbulb className="h-6 w-6 text-purple-600" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
 
         {/* Filter Tabs and Add Button */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
           <div className="flex flex-wrap gap-1 sm:gap-2 w-full sm:w-auto">
-            {["All", "Past", "Upcoming", "Planned", "Lived"].map((filter) => (
+            {["Past", "Upcoming", "Planned", "Lived"].map((filter) => (
               <Button
                 key={filter}
                 variant={activeFilter === filter ? "default" : "outline"}
@@ -262,7 +326,7 @@ export default function Home() {
                 onClick={() => setActiveFilter(filter as TripStatus)}
               >
                 <span className="truncate">
-                  {filter} {filter !== "All" && `(${filter === "Past" ? stats.past : filter === "Upcoming" ? stats.upcoming : filter === "Planned" ? stats.planned : stats.lived})`}
+                  {filter} ({filter === "Past" ? stats.past : filter === "Upcoming" ? stats.upcoming : filter === "Planned" ? stats.planned : stats.lived})
                 </span>
               </Button>
             ))}
