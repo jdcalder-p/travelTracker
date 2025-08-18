@@ -77,7 +77,7 @@ export function CarRentalModal({ open, onOpenChange, tripId }: CarRentalModalPro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b">
+        <DialogHeader className="flex flex-row items-center space-y-0 pb-4 border-b">
           <div className="flex items-center space-x-2">
             <Button
               variant="ghost"
@@ -89,10 +89,6 @@ export function CarRentalModal({ open, onOpenChange, tripId }: CarRentalModalPro
             </Button>
             <DialogTitle>Car Rental</DialogTitle>
           </div>
-          <Button onClick={handleSave} size="sm">
-            <Save className="h-4 w-4 mr-2" />
-            Save
-          </Button>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
