@@ -17,7 +17,7 @@ export const itineraryItemSchema = z.object({
   type: z.enum(["hotel", "airline", "train", "car", "activity", "restaurant", "other"]).default("activity"),
   address: z.string().optional(),
   city: z.string().min(1, "City is required"),
-  state: z.string().optional(),
+  state: z.string().nullable().optional(),
   country: z.string().min(1, "Country is required"),
   countryCode: z.string().min(2, "Country code is required"),
   startDate: z.string().optional(),
@@ -96,7 +96,7 @@ export const insertTripSchema = createInsertSchema(trips).pick({
   itinerary: true,
 }).extend({
   status: z.enum(["Past", "Upcoming", "Planned", "Lived"]),
-  state: z.string().optional(),
+  state: z.string().nullable().optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   startDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
