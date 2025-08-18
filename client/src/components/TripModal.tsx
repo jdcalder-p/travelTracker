@@ -7,7 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CountrySelect } from "./CountrySelect";
 import { StateSelect } from "./StateSelect";
 import { FlexibleDateInput, type DatePrecision } from "./FlexibleDateInput";
-import { ItineraryManager } from "./ItineraryManager";
 import { Textarea } from "@/components/ui/textarea";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,7 +34,6 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
   const [startDatePrecision, setStartDatePrecision] = useState<DatePrecision>("full");
   const [endDatePrecision, setEndDatePrecision] = useState<DatePrecision>("full");
   const [notes, setNotes] = useState("");
-  const [itinerary, setItinerary] = useState<ItineraryItem[]>([]);
   const [imageUrl, setImageUrl] = useState(""); // State for the image URL
 
   const {
@@ -83,7 +81,6 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setEndDatePrecision("full");
       setNotes("");
       setImageUrl(""); // Reset imageUrl
-      setItinerary([]);
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -127,7 +124,6 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setEndDatePrecision("full");
       setNotes("");
       setImageUrl(""); // Reset imageUrl
-      setItinerary([]);
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -161,7 +157,6 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setValue("startDate", trip.startDate || "");
       setValue("endDate", trip.endDate || "");
       setValue("notes", trip.notes || "");
-      setValue("itinerary", (trip.itinerary as ItineraryItem[]) || []);
       setValue("imageUrl", trip.imageUrl || ""); // Set imageUrl from trip data
       setCountry(trip.country);
       setCountryCode(trip.countryCode);
@@ -172,7 +167,6 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setEndDatePrecision((trip.endDatePrecision as DatePrecision) || "full");
       setNotes(trip.notes || "");
       setImageUrl(trip.imageUrl || ""); // Set imageUrl state
-      setItinerary((trip.itinerary as ItineraryItem[]) || []);
     } else {
       reset({
         title: "",
@@ -195,7 +189,6 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setEndDatePrecision("full");
       setNotes("");
       setImageUrl(""); // Reset imageUrl state
-      setItinerary([]);
     }
   }, [trip, setValue, reset, defaultStatus]);
 
@@ -210,7 +203,6 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       startDatePrecision,
       endDatePrecision,
       notes,
-      itinerary,
       imageUrl, // Include imageUrl in the submitted data
     };
 
@@ -469,22 +461,6 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
               rows={3}
             />
           </div>
-
-          {/* 7. Itinerary Section */}
-          {watch("status") !== "Lived" && (
-            <div>
-              <Label className="text-base font-medium">Itinerary</Label>
-              <p className="text-sm text-slate-500 mb-3">
-                Add multiple places you plan to visit during your trip.
-              </p>
-              <ItineraryManager
-                itinerary={itinerary}
-                onUpdateItinerary={setItinerary}
-                tripCountry={country}
-                tripCountryCode={countryCode}
-              />
-            </div>
-          )}
 
           <div className="flex space-x-3 pt-4">
             <Button

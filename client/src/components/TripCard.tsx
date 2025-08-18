@@ -5,9 +5,7 @@ import { MapPin, MoreVertical, Edit, Trash2, ExternalLink, Calendar, FileText, M
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useState, useRef } from "react";
-import type { Trip, ItineraryItem } from "@shared/schema";
-import { ItineraryItemModal } from "./ItineraryItemModal";
-import { useUpdateTrip } from "@/api/trips";
+import type { Trip } from "@shared/schema";
 
 // Helper function to format dates based on precision
 function formatDateWithPrecision(dateStr: string | null, precision: string | null): string {
@@ -204,7 +202,7 @@ const getImageForDestination = (city: string, country: string, customImageUrl?: 
   } else if (destination.includes("barcelona") || destination.includes("spain")) {
     return "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
   } else if (destination.includes("bali") || destination.includes("indonesia")) {
-    return "https://images.unsplash.com/photo-1537953773345-d1d2d0d0d0f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+    return "https://images.unsplash.com/photo-1537953773345-15d3d0d0d0f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
   } else {
     // Default beautiful travel image
     return "https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
@@ -219,10 +217,6 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
   const startX = useRef(0);
   const isDragging = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
-
-  const [showItineraryModal, setShowItineraryModal] = useState(false);
-  const [editingItineraryItem, setEditingItineraryItem] = useState<any | null>(null); // 'any' for simplicity, replace with actual ItineraryItem type if available
-  const updateTripMutation = useUpdateTrip();
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (!isMobile) return;
@@ -264,37 +258,6 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
     // Reset
     setSwipeOffset(0);
     setIsActionVisible(null);
-  };
-
-  const openItineraryModal = (editingItem?: any) => {
-    setEditingItineraryItem(editingItem || null);
-    setShowItineraryModal(true);
-  };
-
-  const handleItinerarySave = (item: ItineraryItem) => {
-    const updatedItinerary = editingItineraryItem 
-      ? trip.itinerary?.map((existingItem: ItineraryItem) => 
-          existingItem.id === item.id ? item : existingItem
-        ) || []
-      : [...(trip.itinerary || []), item];
-
-    updateTripMutation.mutate({
-      id: trip.id,
-      itinerary: updatedItinerary
-    }, {
-      onSuccess: () => {
-        // Only close modal after successful save
-        setShowItineraryModal(false);
-        setEditingItineraryItem(null);
-      }
-    });
-  };
-
-  const handleItineraryModalClose = (open: boolean) => {
-    if (!open) {
-      setShowItineraryModal(false);
-      setEditingItineraryItem(null);
-    }
   };
 
   if (viewMode === "list") {
@@ -368,32 +331,10 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
                   <span className="truncate">
                     {trip.city}{trip.state ? `, ${trip.state}` : ""}, {getCountryAbbreviation(trip.country)}
                   </span>
-                  {trip.status !== "Lived" && trip.itinerary && trip.itinerary.length > 0 && (
-                    <>
-                      <span className="text-slate-400">•</span>
-                      <span className="text-slate-500 text-xs shrink-0">
-                        {trip.itinerary.length} items
-                      </span>
-                    </>
-                  )}
                 </div>
               </div>
 
               <div className={`flex items-center gap-2 shrink-0 ml-4 ${isMobile ? 'hidden' : ''}`} onClick={(e) => e.stopPropagation()}>
-                {trip.status !== "Lived" && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openItineraryModal();
-                    }}
-                    className="text-xs hidden sm:flex"
-                  >
-                    <Plus className="h-3 w-3 mr-1" />
-                    Add Item
-                  </Button>
-                )}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
@@ -401,12 +342,6 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    {trip.status !== "Lived" && (
-                      <DropdownMenuItem onClick={() => openItineraryModal()} className="sm:hidden">
-                        <Plus className="mr-2 h-4 w-4" />
-                        Add Itinerary Item
-                      </DropdownMenuItem>
-                    )}
                     <DropdownMenuItem onClick={() => onEdit(trip)}>
                       <Edit className="mr-2 h-4 w-4" />
                       Edit
@@ -424,15 +359,6 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
             </div>
           </CardContent>
         </Card>
-
-        <ItineraryItemModal
-          open={showItineraryModal}
-          onOpenChange={handleItineraryModalClose}
-          onSave={handleItinerarySave}
-          item={editingItineraryItem}
-          defaultCountry={trip.country}
-          defaultCountryCode={trip.countryCode || "US"}
-        />
       </div>
     );
   }
@@ -489,33 +415,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
               </span>
             </div>
           )}
-
-          {/* Itinerary preview */}
-          {trip.status !== "Lived" && trip.itinerary && trip.itinerary.length > 0 && (
-            <div>
-              <span className="text-slate-500 text-xs truncate">
-                {trip.itinerary.length} itinerary {trip.itinerary.length === 1 ? 'item' : 'items'}
-              </span>
-            </div>
-          )}
         </div>
-
-        {trip.status !== "Lived" && (
-          <div className="flex justify-center mb-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                openItineraryModal();
-              }}
-              className="w-full"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Add Itinerary Item
-            </Button>
-          </div>
-        )}
 
         <div className="flex justify-end items-center" onClick={(e) => e.stopPropagation()}>
           <DropdownMenu>
@@ -540,15 +440,6 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
           </DropdownMenu>
         </div>
       </CardContent>
-
-      <ItineraryItemModal
-        open={showItineraryModal}
-        onOpenChange={handleItineraryModalClose}
-        onSave={handleItinerarySave}
-        item={editingItineraryItem}
-        defaultCountry={trip.country}
-        defaultCountryCode={trip.countryCode || "US"}
-      />
     </Card>
   );
 }

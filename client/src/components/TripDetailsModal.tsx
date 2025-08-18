@@ -66,66 +66,10 @@ interface TripDetailsModalProps {
 }
 
 export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }: TripDetailsModalProps) {
-  // State for itinerary modal
-  const [showItineraryModal, setShowItineraryModal] = useState(false);
-  const [editingItineraryItem, setEditingItineraryItem] = useState<ItineraryItem | null>(null);
-  
-  // Hooks
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-
-  const updateTripMutation = useMutation({
-    mutationFn: async (updatedTrip: Partial<Trip>) => {
-      if (!trip) return;
-      const response = await apiRequest("PUT", `/api/trips/${trip.id}`, updatedTrip);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["trips"] });
-      queryClient.invalidateQueries({ queryKey: ["trip", trip?.id] });
-      toast({
-        title: "Success",
-        description: "Trip updated successfully",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to update trip",
-        variant: "destructive",
-      });
-    },
-  });
 
   if (!trip) return null;
 
   const backgroundImage = getImageForDestination(trip.city, trip.country, trip.imageUrl);
-
-  const openItineraryModal = (editingItem?: ItineraryItem) => {
-    setEditingItineraryItem(editingItem || null);
-    setShowItineraryModal(true);
-  };
-
-  const handleItinerarySave = (item: ItineraryItem) => {
-    const updatedItinerary = editingItineraryItem 
-      ? trip.itinerary?.map((existingItem: ItineraryItem) => 
-          existingItem.id === item.id ? item : existingItem
-        ) || []
-      : [...(trip.itinerary || []), item];
-
-    updateTripMutation.mutate({
-      ...trip,
-      itinerary: updatedItinerary
-    });
-
-    setShowItineraryModal(false);
-    setEditingItineraryItem(null);
-  };
-
-  const handleItineraryModalClose = () => {
-    setShowItineraryModal(false);
-    setEditingItineraryItem(null);
-  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -139,7 +83,7 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
           style={{ backgroundImage: `url(${backgroundImage})` }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-          
+
           {/* Close Button */}
           <DialogClose asChild>
             <Button
@@ -151,7 +95,7 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
               <span className="sr-only">Close</span>
             </Button>
           </DialogClose>
-          
+
           <div className="absolute bottom-6 left-6">
             <Badge
               className={`${statusColors[trip.status as keyof typeof statusColors]} text-white text-sm px-3 py-1 mb-2`}
