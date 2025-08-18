@@ -175,7 +175,12 @@ const statusBadgeColors = {
 };
 
 // Beautiful travel images for different destinations
-const getImageForDestination = (city: string, country: string): string => {
+const getImageForDestination = (city: string, country: string, customImageUrl?: string | null): string => {
+  // Use custom image if provided
+  if (customImageUrl) {
+    return customImageUrl;
+  }
+
   const destination = `${city}, ${country}`.toLowerCase();
 
   if (destination.includes("paris") || destination.includes("france")) {
@@ -205,7 +210,7 @@ const getImageForDestination = (city: string, country: string): string => {
 };
 
 export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "card" }: TripCardProps) {
-  const backgroundImage = getImageForDestination(trip.city, trip.country);
+  const backgroundImage = getImageForDestination(trip.city, trip.country, trip.imageUrl);
   const isMobile = useIsMobile();
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isActionVisible, setIsActionVisible] = useState<'edit' | 'delete' | null>(null);

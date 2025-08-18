@@ -1,4 +1,3 @@
-
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,15 +14,19 @@ const statusColors = {
 
 const statusBadgeColors = {
   Past: "bg-green-100 text-green-800 border-green-200",
-  Upcoming: "bg-blue-100 text-blue-800 border-blue-200", 
+  Upcoming: "bg-blue-100 text-blue-800 border-blue-200",
   Planned: "bg-purple-100 text-purple-800 border-purple-200",
   Lived: "bg-orange-100 text-orange-800 border-orange-200",
 };
 
 // Beautiful travel images for different destinations
-const getImageForDestination = (city: string, country: string): string => {
+const getImageForDestination = (city: string, country: string, imageUrl?: string | null): string => {
+  if (imageUrl) {
+    return imageUrl;
+  }
+
   const destination = `${city}, ${country}`.toLowerCase();
-  
+
   if (destination.includes("paris") || destination.includes("france")) {
     return "https://images.unsplash.com/photo-1502602898536-47ad22581b52?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
   } else if (destination.includes("tokyo") || destination.includes("japan")) {
@@ -43,7 +46,7 @@ const getImageForDestination = (city: string, country: string): string => {
   } else if (destination.includes("barcelona") || destination.includes("spain")) {
     return "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
   } else if (destination.includes("bali") || destination.includes("indonesia")) {
-    return "https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+    return "https://images.unsplash.com/photo-1537953773345-d1d2ccf13cf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
   } else {
     return "https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
   }
@@ -57,10 +60,10 @@ interface TripDetailsModalProps {
   onDelete: (trip: Trip) => void;
 }
 
-export function TripDetailsModal({ open, onOpenChange, trip, onEdit, onDelete }: TripDetailsModalProps) {
+export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }: TripDetailsModalProps) {
   if (!trip) return null;
 
-  const backgroundImage = getImageForDestination(trip.city, trip.country);
+  const backgroundImage = getImageForDestination(trip.city, trip.country, trip.imageUrl);
 
   const openItineraryModal = (editingItem?: any) => {
     const params = new URLSearchParams({
@@ -70,7 +73,7 @@ export function TripDetailsModal({ open, onOpenChange, trip, onEdit, onDelete }:
       tripCountryCode: trip.countryCode || 'US',
       ...(editingItem && { editingItemId: editingItem.id })
     });
-    
+
     const url = `${window.location.origin}/?${params.toString()}`;
     const features = 'width=800,height=700,scrollbars=yes,resizable=yes,toolbar=no,menubar=no,location=no';
     window.open(url, 'itineraryModal', features);
@@ -80,13 +83,13 @@ export function TripDetailsModal({ open, onOpenChange, trip, onEdit, onDelete }:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0">
         {/* Hero Image */}
-        <div 
+        <div
           className="h-64 bg-cover bg-center relative"
           style={{ backgroundImage: `url(${backgroundImage})` }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           <div className="absolute bottom-6 left-6">
-            <Badge 
+            <Badge
               className={`${statusColors[trip.status as keyof typeof statusColors]} text-white text-sm px-3 py-1 mb-2`}
             >
               {trip.status}
@@ -99,7 +102,7 @@ export function TripDetailsModal({ open, onOpenChange, trip, onEdit, onDelete }:
               </span>
             </div>
           </div>
-          
+
           {/* Action Buttons */}
           <div className="absolute top-6 right-6 flex gap-2">
             <Button
@@ -215,7 +218,7 @@ export function TripDetailsModal({ open, onOpenChange, trip, onEdit, onDelete }:
                     Add Item
                   </Button>
                 </div>
-                
+
                 {trip.itinerary && trip.itinerary.length > 0 ? (
                   <div className="space-y-3">
                     {trip.itinerary.map((item: any, index: number) => (

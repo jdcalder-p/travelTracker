@@ -72,6 +72,7 @@ export const trips = pgTable("trips", {
   startDateNormalized: timestamp("start_date_normalized"), // Normalized date for sorting/filtering
   endDateNormalized: timestamp("end_date_normalized"), // Normalized date for sorting/filtering
   notes: text("notes"), // Freeform text notes about the trip
+  imageUrl: text("image_url"), // Custom uploaded image URL
   itinerary: jsonb("itinerary").default([]), // Array of itinerary items
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -90,6 +91,7 @@ export const insertTripSchema = createInsertSchema(trips).pick({
   startDatePrecision: true,
   endDatePrecision: true,
   notes: true,
+  imageUrl: true,
   itinerary: true,
 }).extend({
   status: z.enum(["Past", "Upcoming", "Planned", "Lived"]),
@@ -99,6 +101,7 @@ export const insertTripSchema = createInsertSchema(trips).pick({
   startDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
   endDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
   notes: z.string().optional(),
+  imageUrl: z.string().optional(),
   itinerary: z.array(itineraryItemSchema).optional().default([]),
 });
 

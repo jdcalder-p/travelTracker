@@ -36,6 +36,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
   const [endDatePrecision, setEndDatePrecision] = useState<DatePrecision>("full");
   const [notes, setNotes] = useState("");
   const [itinerary, setItinerary] = useState<ItineraryItem[]>([]);
+  const [imageUrl, setImageUrl] = useState(""); // State for the image URL
 
   const {
     register,
@@ -56,6 +57,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       status: defaultStatus || "Planned",
       startDate: "",
       endDate: "",
+      imageUrl: "", // Add imageUrl to default values
     },
   });
 
@@ -80,6 +82,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setStartDatePrecision("full");
       setEndDatePrecision("full");
       setNotes("");
+      setImageUrl(""); // Reset imageUrl
       setItinerary([]);
     },
     onError: (error) => {
@@ -123,6 +126,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setStartDatePrecision("full");
       setEndDatePrecision("full");
       setNotes("");
+      setImageUrl(""); // Reset imageUrl
       setItinerary([]);
     },
     onError: (error) => {
@@ -158,6 +162,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setValue("endDate", trip.endDate || "");
       setValue("notes", trip.notes || "");
       setValue("itinerary", (trip.itinerary as ItineraryItem[]) || []);
+      setValue("imageUrl", trip.imageUrl || ""); // Set imageUrl from trip data
       setCountry(trip.country);
       setCountryCode(trip.countryCode);
       setState(trip.state || "");
@@ -166,6 +171,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setStartDatePrecision((trip.startDatePrecision as DatePrecision) || "full");
       setEndDatePrecision((trip.endDatePrecision as DatePrecision) || "full");
       setNotes(trip.notes || "");
+      setImageUrl(trip.imageUrl || ""); // Set imageUrl state
       setItinerary((trip.itinerary as ItineraryItem[]) || []);
     } else {
       reset({
@@ -178,6 +184,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
         status: defaultStatus || "Planned",
         startDate: "",
         endDate: "",
+        imageUrl: "", // Reset imageUrl in default values
       });
       setCountry("United States");
       setCountryCode("US");
@@ -187,6 +194,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       setStartDatePrecision("full");
       setEndDatePrecision("full");
       setNotes("");
+      setImageUrl(""); // Reset imageUrl state
       setItinerary([]);
     }
   }, [trip, setValue, reset, defaultStatus]);
@@ -203,6 +211,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
       endDatePrecision,
       notes,
       itinerary,
+      imageUrl, // Include imageUrl in the submitted data
     };
 
     if (trip) {
@@ -217,7 +226,7 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
     setCountryCode(code);
     setValue("country", countryName);
     setValue("countryCode", code);
-    
+
     // Clear state when changing away from US
     if (code !== "US") {
       setState("");
@@ -242,6 +251,18 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
     setEndDatePrecision(precision);
     setValue("endDate", dateValue);
     setValue("endDatePrecision", precision);
+  };
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImageUrl(reader.result as string);
+        setValue("imageUrl", reader.result as string); // Update form value
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const isLoading = createMutation.isPending || updateMutation.isPending;
@@ -272,6 +293,24 @@ export function TripModal({ open, onOpenChange, trip, defaultStatus }: TripModal
             />
             {errors.title && (
               <p className="text-sm text-red-500 mt-1">{errors.title.message}</p>
+            )}
+          </div>
+
+          {/* 8. Trip Image Upload */}
+          <div>
+            <Label htmlFor="image">Trip Image</Label>
+            <Input
+              id="image"
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="file:border file:bg-slate-100 file:text-slate-600 file:rounded-md file:px-3 file:py-1 file:cursor-pointer hover:file:bg-slate-200"
+            />
+            {imageUrl && (
+              <div className="mt-2">
+                <Label>Preview:</Label>
+                <img src={imageUrl} alt="Trip preview" className="max-w-full max-h-40 rounded-md mt-1" />
+              </div>
             )}
           </div>
 
