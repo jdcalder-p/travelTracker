@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CarRentalModal } from "./CarRentalModal";
 import { 
   Car, 
   Music, 
@@ -45,13 +46,20 @@ const planTypes = [
 
 export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) {
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  const [carRentalModalOpen, setCarRentalModalOpen] = useState(false);
 
   const handlePlanSelect = (planId: string) => {
     setSelectedPlan(planId);
-    // Here you can add logic to handle the selected plan
-    console.log(`Selected plan: ${planId} for trip: ${tripId}`);
-    // For now, just close the modal
-    onOpenChange(false);
+    
+    if (planId === "car-rental") {
+      onOpenChange(false);
+      setCarRentalModalOpen(true);
+    } else {
+      // Here you can add logic to handle other plan types
+      console.log(`Selected plan: ${planId} for trip: ${tripId}`);
+      // For now, just close the modal
+      onOpenChange(false);
+    }
   };
 
   return (
@@ -88,6 +96,12 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
           </Button>
         </div>
       </DialogContent>
+      
+      <CarRentalModal
+        open={carRentalModalOpen}
+        onOpenChange={setCarRentalModalOpen}
+        tripId={tripId}
+      />
     </Dialog>
   );
 }
