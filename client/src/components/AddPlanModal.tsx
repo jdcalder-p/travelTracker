@@ -7,6 +7,7 @@ import { ConcertModal } from "./ConcertModal";
 import { CruiseModal } from "./CruiseModal";
 import { DirectionsModal } from "./DirectionsModal";
 import { FerryModal } from "./FerryModal";
+import { NoteModal } from "./NoteModal";
 import { 
   Car, 
   Music, 
@@ -54,6 +55,7 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
   const [cruiseModalOpen, setCruiseModalOpen] = useState(false);
   const [directionsModalOpen, setDirectionsModalOpen] = useState(false);
   const [ferryModalOpen, setFerryModalOpen] = useState(false);
+  const [noteModalOpen, setNoteModalOpen] = useState(false);
 
   const handlePlanSelect = (planId: string) => {
     setSelectedPlan(planId);
@@ -73,6 +75,9 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
     } else if (planId === "ferry") {
       onOpenChange(false);
       setFerryModalOpen(true);
+    } else if (planId === "note") {
+      onOpenChange(false);
+      setNoteModalOpen(true);
     }
     else {
       // Here you can add logic to handle other plan types
@@ -144,6 +149,12 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
       <FerryModal
         open={ferryModalOpen}
         onOpenChange={setFerryModalOpen}
+        tripId={tripId}
+      />
+
+      <NoteModal
+        open={noteModalOpen}
+        onOpenChange={setNoteModalOpen}
         tripId={tripId}
       />
     </Dialog>
