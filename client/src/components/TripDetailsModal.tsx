@@ -5,11 +5,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, FileText, Edit, Trash2, Plus, ExternalLink, X } from "lucide-react";
 import { formatDateWithPrecision } from "@/lib/dateUtils";
-import { ItineraryItemModal } from "./ItineraryItemModal";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import type { Trip, ItineraryItem } from "@shared/schema";
+import type { Trip } from "@shared/schema";
 const statusColors = {
   Past: "bg-green-500",
   Upcoming: "bg-blue-500",

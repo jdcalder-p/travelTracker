@@ -75,7 +75,6 @@ export const insertTripSchema = createInsertSchema(trips).pick({
   endDatePrecision: true,
   notes: true,
   imageUrl: true,
-  itinerary: true,
 }).extend({
   status: z.enum(["Past", "Upcoming", "Planned", "Lived"]),
   state: z.string().nullable().optional(),
