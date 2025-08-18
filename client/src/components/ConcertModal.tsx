@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, Clock, Save, X } from "lucide-react";
+import { Calendar, Clock, Save, X, ArrowLeft } from "lucide-react";
 
 interface ConcertModalProps {
   open: boolean;
@@ -58,8 +58,18 @@ export function ConcertModal({ open, onOpenChange, tripId }: ConcertModalProps) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <DialogHeader className="pb-4 border-b">
-          <DialogTitle className="text-xl font-semibold">Add Concert</DialogTitle>
+        <DialogHeader className="flex flex-row items-center space-y-0 pb-4 border-b">
+          <div className="flex items-center space-x-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleCancel}
+              className="p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <DialogTitle className="text-xl font-semibold">Add Concert</DialogTitle>
+          </div>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
