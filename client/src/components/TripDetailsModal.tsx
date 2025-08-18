@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,7 @@ interface TripDetailsModalProps {
 }
 
 export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }: TripDetailsModalProps) {
+  // All hooks must be called before any early returns
   const [showItineraryModal, setShowItineraryModal] = useState(false);
   const [editingItineraryItem, setEditingItineraryItem] = useState<ItineraryItem | null>(null);
   const { toast } = useToast();
@@ -135,6 +136,7 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
       <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0">
         <DialogHeader className="sr-only">
           <DialogTitle>{trip.title}</DialogTitle>
+          <DialogDescription>Trip details for {trip.title}</DialogDescription>
         </DialogHeader>
         {/* Hero Image */}
         <div
