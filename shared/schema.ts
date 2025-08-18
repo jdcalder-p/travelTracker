@@ -10,14 +10,10 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Define DatePrecisionSchema separately for reuse if needed elsewhere
-const DatePrecisionSchema = z.enum(["full", "month-year", "year"]);
-
 // Itinerary item schema
 export const itineraryItemSchema = z.object({
   id: z.string(),
   title: z.string().min(1, "Title is required"),
-  type: z.string().optional(), // Added type field
   address: z.string().optional(),
   city: z.string().min(1, "City is required"),
   state: z.string().optional(),
@@ -25,8 +21,8 @@ export const itineraryItemSchema = z.object({
   countryCode: z.string().min(2, "Country code is required"),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
-  startDatePrecision: DatePrecisionSchema.optional(),
-  endDatePrecision: DatePrecisionSchema.optional(),
+  startDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
+  endDatePrecision: z.enum(["full", "month-year", "year"]).optional(),
   notes: z.string().optional(),
 });
 
