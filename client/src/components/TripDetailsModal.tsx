@@ -1,10 +1,15 @@
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, FileText, Edit, Trash2, Plus, ExternalLink, X } from "lucide-react";
 import { formatDateWithPrecision } from "@/lib/dateUtils";
-import type { Trip } from "@shared/schema";
+import { ItineraryItemModal } from "./ItineraryItemModal";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import type { Trip, ItineraryItem } from "@shared/schema";
 const statusColors = {
   Past: "bg-green-500",
   Upcoming: "bg-blue-500",
@@ -61,22 +66,65 @@ interface TripDetailsModalProps {
 }
 
 export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }: TripDetailsModalProps) {
+  // State for itinerary modal
+  const [showItineraryModal, setShowItineraryModal] = useState(false);
+  const [editingItineraryItem, setEditingItineraryItem] = useState<ItineraryItem | null>(null);
+  
+  // Hooks
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const updateTripMutation = useMutation({
+    mutationFn: async (updatedTrip: Partial<Trip>) => {
+      if (!trip) return;
+      const response = await apiRequest("PUT", `/api/trips/${trip.id}`, updatedTrip);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["trips"] });
+      queryClient.invalidateQueries({ queryKey: ["trip", trip?.id] });
+      toast({
+        title: "Success",
+        description: "Trip updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update trip",
+        variant: "destructive",
+      });
+    },
+  });
+
   if (!trip) return null;
 
   const backgroundImage = getImageForDestination(trip.city, trip.country, trip.imageUrl);
 
-  const openItineraryModal = (editingItem?: any) => {
-    const params = new URLSearchParams({
-      mode: 'itinerary',
-      tripId: trip.id,
-      tripCountry: trip.country,
-      tripCountryCode: trip.countryCode || 'US',
-      ...(editingItem && { editingItemId: editingItem.id })
+  const openItineraryModal = (editingItem?: ItineraryItem) => {
+    setEditingItineraryItem(editingItem || null);
+    setShowItineraryModal(true);
+  };
+
+  const handleItinerarySave = (item: ItineraryItem) => {
+    const updatedItinerary = editingItineraryItem 
+      ? trip.itinerary?.map((existingItem: ItineraryItem) => 
+          existingItem.id === item.id ? item : existingItem
+        ) || []
+      : [...(trip.itinerary || []), item];
+
+    updateTripMutation.mutate({
+      ...trip,
+      itinerary: updatedItinerary
     });
 
-    const url = `${window.location.origin}/?${params.toString()}`;
-    const features = 'width=800,height=700,scrollbars=yes,resizable=yes,toolbar=no,menubar=no,location=no';
-    window.open(url, 'itineraryModal', features);
+    setShowItineraryModal(false);
+    setEditingItineraryItem(null);
+  };
+
+  const handleItineraryModalClose = () => {
+    setShowItineraryModal(false);
+    setEditingItineraryItem(null);
   };
 
   return (
@@ -281,6 +329,16 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
           )}
         </div>
       </DialogContent>
+
+      {/* Itinerary Item Modal */}
+      <ItineraryItemModal
+        open={showItineraryModal}
+        onOpenChange={handleItineraryModalClose}
+        onSave={handleItinerarySave}
+        item={editingItineraryItem}
+        defaultCountry={trip.country}
+        defaultCountryCode={trip.countryCode || "US"}
+      />
     </Dialog>
   );
 }

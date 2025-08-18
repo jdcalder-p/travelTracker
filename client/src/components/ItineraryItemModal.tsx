@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CountrySelect } from "./CountrySelect";
 import { StateSelect } from "./StateSelect";
 import { FlexibleDateInput, type DatePrecision } from "./FlexibleDateInput";
@@ -29,6 +30,7 @@ export function ItineraryItemModal({
   const [formData, setFormData] = useState<Partial<ItineraryItem>>(() => 
     item || {
       title: "",
+      type: "activity",
       city: "",
       country: defaultCountry,
       countryCode: defaultCountryCode,
@@ -54,6 +56,7 @@ export function ItineraryItemModal({
     const itemToSave: ItineraryItem = {
       id: formData.id || generateId(),
       title: formData.title.trim(),
+      type: formData.type || "activity",
       city: formData.city.trim(),
       country: formData.country.trim(),
       countryCode: formData.countryCode || "",
@@ -72,6 +75,7 @@ export function ItineraryItemModal({
     // Reset form for next time
     setFormData({
       title: "",
+      type: "activity",
       city: "",
       country: defaultCountry,
       countryCode: defaultCountryCode,
@@ -119,6 +123,7 @@ export function ItineraryItemModal({
     // Reset form data to original item or defaults
     setFormData(item || {
       title: "",
+      type: "activity",
       city: "",
       country: defaultCountry,
       countryCode: defaultCountryCode,
@@ -145,6 +150,30 @@ export function ItineraryItemModal({
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* Item Type */}
+          <div>
+            <Label htmlFor="item-type">
+              Type <span className="text-red-500">*</span>
+            </Label>
+            <Select
+              value={formData.type || "activity"}
+              onValueChange={(value) => setFormData(prev => ({ ...prev, type: value as any }))}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select item type..." />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="hotel">🏨 Hotel</SelectItem>
+                <SelectItem value="airline">✈️ Flight</SelectItem>
+                <SelectItem value="train">🚆 Train</SelectItem>
+                <SelectItem value="car">🚗 Car Rental</SelectItem>
+                <SelectItem value="activity">🎯 Activity</SelectItem>
+                <SelectItem value="restaurant">🍽️ Restaurant</SelectItem>
+                <SelectItem value="other">📝 Other</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           {/* Title */}
           <div>
             <Label htmlFor="item-title">
