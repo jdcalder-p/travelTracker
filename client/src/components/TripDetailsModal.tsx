@@ -137,16 +137,18 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
                     <Calendar className="h-5 w-5 text-slate-600" />
                     <h3 className="font-semibold text-slate-800">Dates</h3>
                   </div>
-                  <div className="space-y-1">
+                  <div className="grid grid-cols-2 gap-4">
                     {trip.startDate && (
-                      <p className="text-sm">
-                        <span className="font-medium">Start:</span> {formatDateWithPrecision(trip.startDate, trip.startDatePrecision)}
-                      </p>
+                      <div>
+                        <p className="text-xs font-medium text-slate-500 mb-1">Start Date</p>
+                        <p className="text-sm">{formatDateWithPrecision(trip.startDate, trip.startDatePrecision)}</p>
+                      </div>
                     )}
                     {trip.endDate && (
-                      <p className="text-sm">
-                        <span className="font-medium">End:</span> {formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}
-                      </p>
+                      <div>
+                        <p className="text-xs font-medium text-slate-500 mb-1">End Date</p>
+                        <p className="text-sm">{formatDateWithPrecision(trip.endDate, trip.endDatePrecision)}</p>
+                      </div>
                     )}
                   </div>
                 </CardContent>
@@ -160,23 +162,27 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
                   <MapPin className="h-5 w-5 text-slate-600" />
                   <h3 className="font-semibold text-slate-800">Location</h3>
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-3">
                   {trip.address && (
                     <p className="text-sm">
                       <span className="font-medium">Address:</span> {trip.address}
                     </p>
                   )}
-                  <p className="text-sm">
-                    <span className="font-medium">City:</span> {trip.city}
-                  </p>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-xs font-medium text-slate-500 mb-1">City</p>
+                      <p className="text-sm">{trip.city}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-slate-500 mb-1">Country</p>
+                      <p className="text-sm">{trip.country}</p>
+                    </div>
+                  </div>
                   {trip.state && (
                     <p className="text-sm">
                       <span className="font-medium">State:</span> {trip.state}
                     </p>
                   )}
-                  <p className="text-sm">
-                    <span className="font-medium">Country:</span> {trip.country}
-                  </p>
                 </div>
               </CardContent>
             </Card>
