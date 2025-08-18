@@ -14,6 +14,7 @@ import { z } from "zod";
 export const itineraryItemSchema = z.object({
   id: z.string(),
   title: z.string().min(1, "Title is required"),
+  type: z.enum(["hotel", "airline", "train", "car", "activity", "restaurant", "other"]).default("activity"),
   address: z.string().optional(),
   city: z.string().min(1, "City is required"),
   state: z.string().optional(),
