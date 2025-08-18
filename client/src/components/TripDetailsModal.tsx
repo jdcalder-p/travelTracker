@@ -66,18 +66,15 @@ interface TripDetailsModalProps {
 }
 
 export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }: TripDetailsModalProps) {
-  // All hooks must be called before any early returns
+  // ALL hooks must be called before any early returns or conditional logic
   const [showItineraryModal, setShowItineraryModal] = useState(false);
   const [editingItineraryItem, setEditingItineraryItem] = useState<ItineraryItem | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  if (!trip) return null;
-
-  const backgroundImage = getImageForDestination(trip.city, trip.country, trip.imageUrl);
-
   const updateTripMutation = useMutation({
     mutationFn: async (updatedTrip: Partial<Trip>) => {
+      if (!trip) return;
       const response = await apiRequest("PUT", `/api/trips/${trip.id}`, updatedTrip);
       return response.json();
     },
@@ -96,6 +93,12 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
       });
     },
   });
+
+  // Early return after all hooks are called
+  if (!trip) return null;
+
+  const backgroundImage = getImageForDestination(trip.city, trip.country, trip.imageUrl);
+    
 
   const openItineraryModal = (editingItem?: ItineraryItem) => {
     setEditingItineraryItem(editingItem || null);
