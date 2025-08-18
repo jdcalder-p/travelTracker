@@ -148,8 +148,8 @@ export function ItineraryItemModal({
             <div>
               <Label htmlFor="item-type">
                 Type <span className="text-red-500">*</span>
-              </Label></div>
-            <Select
+              </Label>
+              <Select
               value={formData.type || "activity"}
               onValueChange={(value) => setFormData(prev => ({ ...prev, type: value as any }))}
             >

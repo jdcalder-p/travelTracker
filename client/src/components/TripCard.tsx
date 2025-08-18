@@ -279,7 +279,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
       : [...(trip.itinerary || []), item];
 
     updateTripMutation.mutate({
-      ...trip,
+      id: trip.id,
       itinerary: updatedItinerary
     }, {
       onSuccess: () => {
