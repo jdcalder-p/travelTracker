@@ -32,7 +32,8 @@ export function SearchableSelect({
   const [searchValue, setSearchValue] = useState("");
 
   const filteredOptions = options.filter(option =>
-    option.label.toLowerCase().includes(searchValue.toLowerCase())
+    option.label.toLowerCase().includes(searchValue.toLowerCase().trim()) ||
+    option.value.toLowerCase().includes(searchValue.toLowerCase().trim())
   );
 
   const selectedOption = options.find(option => option.value === value);
@@ -51,9 +52,12 @@ export function SearchableSelect({
     // Open dropdown and start filtering when user types
     if (!open && (e.key.length === 1 || e.key === 'Backspace')) {
       setOpen(true);
-      if (e.key.length === 1) {
-        setSearchValue(e.key);
-      }
+      // Use setTimeout to ensure the dropdown opens before setting search value
+      setTimeout(() => {
+        if (e.key.length === 1) {
+          setSearchValue(e.key);
+        }
+      }, 0);
     }
     // Open dropdown on Enter or Space
     else if (!open && (e.key === 'Enter' || e.key === ' ')) {
