@@ -142,12 +142,13 @@ export function ItineraryItemModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          {/* Item Type */}
-          <div>
-            <Label htmlFor="item-type">
-              Type <span className="text-red-500">*</span>
-            </Label>
+        <form onSubmit={(e) => e.preventDefault()}>
+          <div className="space-y-4">
+            {/* Item Type */}
+            <div>
+              <Label htmlFor="item-type">
+                Type <span className="text-red-500">*</span>
+              </Label></div>
             <Select
               value={formData.type || "activity"}
               onValueChange={(value) => setFormData(prev => ({ ...prev, type: value as any }))}
@@ -265,19 +266,22 @@ export function ItineraryItemModal({
           {/* Buttons */}
           <div className="flex justify-end space-x-2 pt-4">
             <Button
+              type="button"
               variant="outline"
               onClick={handleCancel}
             >
               Cancel
             </Button>
             <Button
+              type="button"
               onClick={handleSave}
               disabled={!formData.title?.trim() || !formData.city?.trim() || !formData.country?.trim()}
             >
               {item ? "Update Item" : "Add Item"}
             </Button>
           </div>
-        </div>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
