@@ -54,28 +54,7 @@ function formatDateWithPrecision(dateStr: string | null, precision: string | nul
   return dateStr; // Fallback to original string
 }
 
-// Helper function to format dates based on precision
-function formatDateWithPrecision(dateStr: string | null, precision: string | null): string {
-  if (!dateStr) return "";
-  
-  switch (precision) {
-    case "year":
-      return dateStr;
-    case "month-year":
-      return dateStr;
-    case "full":
-    default:
-      const date = new Date(dateStr);
-      if (!isNaN(date.getTime())) {
-        return date.toLocaleDateString(undefined, { 
-          year: 'numeric', 
-          month: 'long', 
-          day: 'numeric' 
-        });
-      }
-      return dateStr;
-  }
-}
+
 
 const statusColors = {
   Past: "bg-green-500",
