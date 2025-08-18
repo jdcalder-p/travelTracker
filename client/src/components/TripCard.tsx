@@ -6,6 +6,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useState, useRef } from "react";
 import type { Trip } from "@shared/schema";
+import { ItineraryItemModal } from "./itinerary-item-modal"; // Assuming this path
+import { useUpdateTrip } from "@/api/trips"; // Assuming this path for mutation
 
 // Helper function to format dates based on precision
 function formatDateWithPrecision(dateStr: string | null, precision: string | null): string {
@@ -218,6 +220,10 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
   const isDragging = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
+  const [showItineraryModal, setShowItineraryModal] = useState(false);
+  const [editingItineraryItem, setEditingItineraryItem] = useState<any | null>(null); // 'any' for simplicity, replace with actual ItineraryItem type if available
+  const updateTripMutation = useUpdateTrip();
+
   const handleTouchStart = (e: React.TouchEvent) => {
     if (!isMobile) return;
     startX.current = e.touches[0].clientX;
@@ -261,17 +267,33 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
   };
 
   const openItineraryModal = (editingItem?: any) => {
-    const params = new URLSearchParams({
-      mode: 'itinerary',
-      tripId: trip.id,
-      tripCountry: trip.country,
-      tripCountryCode: trip.countryCode || 'US',
-      ...(editingItem && { editingItemId: editingItem.id })
+    setEditingItineraryItem(editingItem || null);
+    setShowItineraryModal(true);
+  };
+
+  const handleItinerarySave = (item: ItineraryItem) => {
+    const updatedItinerary = editingItineraryItem 
+      ? trip.itinerary?.map((existingItem: ItineraryItem) => 
+          existingItem.id === item.id ? item : existingItem
+        ) || []
+      : [...(trip.itinerary || []), item];
+
+    updateTripMutation.mutate({
+      ...trip,
+      itinerary: updatedItinerary
     });
 
-    const url = `${window.location.origin}/?${params.toString()}`;
-    const features = 'width=800,height=700,scrollbars=yes,resizable=yes,toolbar=no,menubar=no,location=no';
-    window.open(url, 'itineraryModal', features);
+    // Only close modal after successful save
+    setShowItineraryModal(false);
+    setEditingItineraryItem(null);
+  };
+
+  const handleItineraryModalClose = (open: boolean) => {
+    // Only close if explicitly set to false (user clicked cancel or X)
+    if (!open) {
+      setShowItineraryModal(false);
+      setEditingItineraryItem(null);
+    }
   };
 
   if (viewMode === "list") {
@@ -401,6 +423,15 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
             </div>
           </CardContent>
         </Card>
+
+        <ItineraryItemModal
+          open={showItineraryModal}
+          onOpenChange={handleItineraryModalClose}
+          onSave={handleItinerarySave}
+          item={editingItineraryItem}
+          defaultCountry={trip.country}
+          defaultCountryCode={trip.countryCode || "US"}
+        />
       </div>
     );
   }
@@ -508,6 +539,15 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
           </DropdownMenu>
         </div>
       </CardContent>
+      
+      <ItineraryItemModal
+        open={showItineraryModal}
+        onOpenChange={handleItineraryModalClose}
+        onSave={handleItinerarySave}
+        item={editingItineraryItem}
+        defaultCountry={trip.country}
+        defaultCountryCode={trip.countryCode || "US"}
+      />
     </Card>
   );
 }
