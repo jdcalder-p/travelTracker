@@ -6,9 +6,9 @@ import { MapPin, Calendar, FileText, Edit, Trash2, Plus, ExternalLink, X } from 
 import { formatDateWithPrecision } from "@/lib/dateUtils";
 import type { Trip, ItineraryItem } from "@shared/schema";
 import { useState } from "react";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@/lib/queryClient";
 import { ItineraryItemModal } from "./ItineraryItemModal"; // Assuming ItineraryItemModal is in a separate file
 
 const statusColors = {
@@ -102,11 +102,12 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
   const backgroundImage = getImageForDestination(trip.city, trip.country, trip.imageUrl);
 
   const handleItinerarySave = (item: ItineraryItem) => {
+    const currentItinerary = Array.isArray(trip.itinerary) ? trip.itinerary : [];
     const updatedItinerary = editingItineraryItem
-      ? trip.itinerary?.map((existingItem: ItineraryItem) =>
+      ? currentItinerary.map((existingItem: ItineraryItem) =>
           existingItem.id === item.id ? item : existingItem
-        ) || []
-      : [...(trip.itinerary || []), item];
+        )
+      : [...currentItinerary, item];
 
     updateTripMutation.mutate({
       ...trip,
@@ -117,9 +118,11 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
     setEditingItineraryItem(null);
   };
 
-  const handleItineraryModalClose = () => {
-    setShowItineraryModal(false);
-    setEditingItineraryItem(null);
+  const handleItineraryModalClose = (open: boolean) => {
+    if (!open) {
+      setShowItineraryModal(false);
+      setEditingItineraryItem(null);
+    }
   };
 
   const openItineraryModal = (editingItem?: ItineraryItem) => {
@@ -271,7 +274,7 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
                   <div className="flex items-center gap-2">
                     <ExternalLink className="h-5 w-5 text-slate-600" />
                     <h3 className="font-semibold text-slate-800">Itinerary</h3>
-                    {trip.itinerary && trip.itinerary.length > 0 && (
+                    {Array.isArray(trip.itinerary) && trip.itinerary.length > 0 && (
                       <Badge variant="secondary" className="text-xs">
                         {trip.itinerary.length} {trip.itinerary.length === 1 ? 'item' : 'items'}
                       </Badge>
@@ -287,7 +290,7 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
                   </Button>
                 </div>
 
-                {trip.itinerary && trip.itinerary.length > 0 ? (
+                {Array.isArray(trip.itinerary) && trip.itinerary.length > 0 ? (
                   <div className="space-y-3">
                     {trip.itinerary.map((item: ItineraryItem, index: number) => (
                       <div
@@ -299,12 +302,10 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="font-medium text-slate-800 mb-1">{item.title}</h4>
-                          {item.description && (
-                            <p className="text-sm text-slate-600 mb-1">{item.description}</p>
+                          {item.notes && (
+                            <p className="text-sm text-slate-600 mb-1">{item.notes}</p>
                           )}
-                          {item.location && (
-                            <p className="text-xs text-slate-500">📍 {item.location}</p>
-                          )}
+                          <p className="text-xs text-slate-500">📍 {item.city}, {item.country}</p>
                         </div>
                         <Button
                           variant="ghost"
@@ -330,13 +331,12 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
         </div>
       </DialogContent>
       <ItineraryItemModal
-        isOpen={showItineraryModal}
-        onClose={handleItineraryModalClose}
-        item={editingItineraryItem}
+        open={showItineraryModal}
+        onOpenChange={handleItineraryModalClose}
         onSave={handleItinerarySave}
-        tripId={trip.id}
-        tripCountry={trip.country}
-        tripCountryCode={trip.countryCode || 'US'}
+        item={editingItineraryItem}
+        defaultCountry={trip.country}
+        defaultCountryCode={trip.countryCode || 'US'}
       />
     </Dialog>
   );
