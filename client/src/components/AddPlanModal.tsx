@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CarRentalModal } from "./CarRentalModal";
 import { ConcertModal } from "./ConcertModal";
 import { CruiseModal } from "./CruiseModal";
+import { DirectionsModal } from "./DirectionsModal";
 import { 
   Car, 
   Music, 
@@ -50,6 +51,7 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
   const [carRentalModalOpen, setCarRentalModalOpen] = useState(false);
   const [concertModalOpen, setConcertModalOpen] = useState(false);
   const [cruiseModalOpen, setCruiseModalOpen] = useState(false);
+  const [directionsModalOpen, setDirectionsModalOpen] = useState(false);
 
   const handlePlanSelect = (planId: string) => {
     setSelectedPlan(planId);
@@ -63,7 +65,11 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
     } else if (planId === "cruise") {
       onOpenChange(false);
       setCruiseModalOpen(true);
-    } else {
+    } else if (planId === "directions") {
+      onOpenChange(false);
+      setDirectionsModalOpen(true);
+    }
+    else {
       // Here you can add logic to handle other plan types
       console.log(`Selected plan: ${planId} for trip: ${tripId}`);
       // For now, just close the modal
@@ -121,6 +127,12 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
       <CruiseModal
         open={cruiseModalOpen}
         onOpenChange={setCruiseModalOpen}
+        tripId={tripId}
+      />
+
+      <DirectionsModal
+        open={directionsModalOpen}
+        onOpenChange={setDirectionsModalOpen}
         tripId={tripId}
       />
     </Dialog>
