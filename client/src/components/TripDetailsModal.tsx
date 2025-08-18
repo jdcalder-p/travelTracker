@@ -206,83 +206,8 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
               </CardContent>
             </Card>
           )}
-
-          {/* Itinerary */}
-          {trip.status !== "Lived" && (
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <ExternalLink className="h-5 w-5 text-slate-600" />
-                    <h3 className="font-semibold text-slate-800">Itinerary</h3>
-                    {trip.itinerary && trip.itinerary.length > 0 && (
-                      <Badge variant="secondary" className="text-xs">
-                        {trip.itinerary.length} {trip.itinerary.length === 1 ? 'item' : 'items'}
-                      </Badge>
-                    )}
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openItineraryModal()}
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Item
-                  </Button>
-                </div>
-
-                {trip.itinerary && trip.itinerary.length > 0 ? (
-                  <div className="space-y-3">
-                    {trip.itinerary.map((item: any, index: number) => (
-                      <div
-                        key={item.id || index}
-                        className="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 transition-colors"
-                      >
-                        <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-sm font-medium text-primary">{index + 1}</span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-slate-800 mb-1">{item.title}</h4>
-                          {item.description && (
-                            <p className="text-sm text-slate-600 mb-1">{item.description}</p>
-                          )}
-                          {item.location && (
-                            <p className="text-xs text-slate-500">📍 {item.location}</p>
-                          )}
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openItineraryModal(item)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8 text-slate-500">
-                    <ExternalLink className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">No itinerary items yet</p>
-                    <p className="text-xs">Add your first item to get started</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
         </div>
       </DialogContent>
-
-      {/* Itinerary Item Modal */}
-      <ItineraryItemModal
-        open={showItineraryModal}
-        onOpenChange={handleItineraryModalClose}
-        onSave={handleItinerarySave}
-        item={editingItineraryItem}
-        defaultCountry={trip.country}
-        defaultCountryCode={trip.countryCode || "US"}
-      />
     </Dialog>
   );
 }
