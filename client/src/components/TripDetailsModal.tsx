@@ -1,8 +1,8 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Calendar, FileText, Edit, Trash2, Plus, ExternalLink } from "lucide-react";
+import { MapPin, Calendar, FileText, Edit, Trash2, Plus, ExternalLink, X } from "lucide-react";
 import { formatDateWithPrecision } from "@/lib/dateUtils";
 import type { Trip } from "@shared/schema";
 const statusColors = {
@@ -91,6 +91,19 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
           style={{ backgroundImage: `url(${backgroundImage})` }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          
+          {/* Close Button */}
+          <DialogClose asChild>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="absolute top-4 right-4 bg-white/20 backdrop-blur-sm text-white border-white/30 hover:bg-white/30 h-8 w-8 p-0"
+            >
+              <X className="h-4 w-4" />
+              <span className="sr-only">Close</span>
+            </Button>
+          </DialogClose>
+          
           <div className="absolute bottom-6 left-6">
             <Badge
               className={`${statusColors[trip.status as keyof typeof statusColors]} text-white text-sm px-3 py-1 mb-2`}
@@ -105,8 +118,7 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
               </span>
             </div>
           </div>
-
-          </div>
+        </div>
 
         <div className="p-6">
           {/* Action Buttons */}
