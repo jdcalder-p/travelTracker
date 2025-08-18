@@ -281,11 +281,13 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
     updateTripMutation.mutate({
       ...trip,
       itinerary: updatedItinerary
+    }, {
+      onSuccess: () => {
+        // Only close modal after successful save
+        setShowItineraryModal(false);
+        setEditingItineraryItem(null);
+      }
     });
-
-    // Only close modal after successful save
-    setShowItineraryModal(false);
-    setEditingItineraryItem(null);
   };
 
   const handleItineraryModalClose = (open: boolean) => {

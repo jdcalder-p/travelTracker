@@ -94,7 +94,7 @@ export function ItineraryItemModal({
     };
 
     onSave(itemToSave);
-    onOpenChange(false);
+    // Modal will be closed by parent component after successful save
   };
 
   const handleCountryChange = (countryName: string, code: string) => {
