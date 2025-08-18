@@ -272,15 +272,14 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
   };
 
   const handleItinerarySave = (item: ItineraryItem) => {
-    const currentItinerary = trip.itinerary || [];
     const updatedItinerary = editingItineraryItem 
-      ? currentItinerary.map((existingItem: ItineraryItem) => 
+      ? trip.itinerary?.map((existingItem: ItineraryItem) => 
           existingItem.id === item.id ? item : existingItem
-        )
-      : [...currentItinerary, item];
+        ) || []
+      : [...(trip.itinerary || []), item];
 
     updateTripMutation.mutate({
-      id: trip.id,
+      ...trip,
       itinerary: updatedItinerary
     });
 
@@ -540,7 +539,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
           </DropdownMenu>
         </div>
       </CardContent>
-      
+
       <ItineraryItemModal
         open={showItineraryModal}
         onOpenChange={handleItineraryModalClose}
