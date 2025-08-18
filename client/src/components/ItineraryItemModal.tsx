@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,22 +27,46 @@ export function ItineraryItemModal({
   defaultCountry = "United States", 
   defaultCountryCode = "US" 
 }: ItineraryItemModalProps) {
-  const [formData, setFormData] = useState<Partial<ItineraryItem>>(() => 
-    item || {
-      title: "",
-      type: "activity",
-      city: "",
-      country: defaultCountry,
-      countryCode: defaultCountryCode,
-      state: "",
-      address: "",
-      startDate: "",
-      endDate: "",
-      startDatePrecision: "full",
-      endDatePrecision: "full",
-      notes: "",
+  const [formData, setFormData] = useState<Partial<ItineraryItem>>({
+    title: "",
+    type: "activity",
+    city: "",
+    country: defaultCountry,
+    countryCode: defaultCountryCode,
+    state: "",
+    address: "",
+    startDate: "",
+    endDate: "",
+    startDatePrecision: "full",
+    endDatePrecision: "full",
+    notes: "",
+  });
+
+  // Update form data when modal opens or item changes
+  useEffect(() => {
+    if (open) {
+      if (item) {
+        // Editing existing item
+        setFormData({ ...item });
+      } else {
+        // Adding new item
+        setFormData({
+          title: "",
+          type: "activity",
+          city: "",
+          country: defaultCountry,
+          countryCode: defaultCountryCode,
+          state: "",
+          address: "",
+          startDate: "",
+          endDate: "",
+          startDatePrecision: "full",
+          endDatePrecision: "full",
+          notes: "",
+        });
+      }
     }
-  );
+  }, [open, item, defaultCountry, defaultCountryCode]);
 
   const generateId = () => {
     return Math.random().toString(36).substr(2, 9);
@@ -71,22 +95,6 @@ export function ItineraryItemModal({
 
     onSave(itemToSave);
     onOpenChange(false);
-    
-    // Reset form for next time
-    setFormData({
-      title: "",
-      type: "activity",
-      city: "",
-      country: defaultCountry,
-      countryCode: defaultCountryCode,
-      state: "",
-      address: "",
-      startDate: "",
-      endDate: "",
-      startDatePrecision: "full",
-      endDatePrecision: "full",
-      notes: "",
-    });
   };
 
   const handleCountryChange = (countryName: string, code: string) => {
@@ -120,21 +128,6 @@ export function ItineraryItemModal({
 
   const handleCancel = () => {
     onOpenChange(false);
-    // Reset form data to original item or defaults
-    setFormData(item || {
-      title: "",
-      type: "activity",
-      city: "",
-      country: defaultCountry,
-      countryCode: defaultCountryCode,
-      state: "",
-      address: "",
-      startDate: "",
-      endDate: "",
-      startDatePrecision: "full",
-      endDatePrecision: "full",
-      notes: "",
-    });
   };
 
   return (
