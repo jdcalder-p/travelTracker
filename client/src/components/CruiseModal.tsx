@@ -17,6 +17,12 @@ interface CruiseModalProps {
 interface PortOfCall {
   id: string;
   portName: string;
+  startDate: string;
+  startTime: string;
+  startTimezone: string;
+  endDate: string;
+  endTime: string;
+  endTimezone: string;
   address: string;
 }
 
@@ -63,6 +69,12 @@ export function CruiseModal({ open, onOpenChange, tripId }: CruiseModalProps) {
     const newPort: PortOfCall = {
       id: Date.now().toString(),
       portName: "",
+      startDate: "",
+      startTime: "",
+      startTimezone: "automatic",
+      endDate: "",
+      endTime: "",
+      endTimezone: "automatic",
       address: "",
     };
     setPortsOfCall(prev => [...prev, newPort]);
@@ -275,16 +287,6 @@ export function CruiseModal({ open, onOpenChange, tripId }: CruiseModalProps) {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">Port of Call</h3>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={addPortOfCall}
-                className="flex items-center gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                Add a Port
-              </Button>
             </div>
             
             {portsOfCall.map((port) => (
@@ -301,26 +303,132 @@ export function CruiseModal({ open, onOpenChange, tripId }: CruiseModalProps) {
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                {/* Port Name */}
+                <div className="space-y-2">
+                  <Label>Enter Port Name</Label>
+                  <Input
+                    value={port.portName}
+                    onChange={(e) => updatePortOfCall(port.id, "portName", e.target.value)}
+                    placeholder="Port name"
+                  />
+                </div>
+
+                {/* Start Date and Time */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label>Port Name</Label>
-                    <Input
-                      value={port.portName}
-                      onChange={(e) => updatePortOfCall(port.id, "portName", e.target.value)}
-                      placeholder="Port name"
-                    />
+                    <Label>Start Date</Label>
+                    <div className="relative">
+                      <Input
+                        type="date"
+                        value={port.startDate}
+                        onChange={(e) => updatePortOfCall(port.id, "startDate", e.target.value)}
+                        placeholder="mm/dd/yyyy"
+                      />
+                      <Calendar className="absolute right-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
+                    </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Address</Label>
-                    <Input
-                      value={port.address}
-                      onChange={(e) => updatePortOfCall(port.id, "address", e.target.value)}
-                      placeholder="Port address"
-                    />
+                    <Label>Start Time</Label>
+                    <div className="relative">
+                      <Input
+                        type="time"
+                        value={port.startTime}
+                        onChange={(e) => updatePortOfCall(port.id, "startTime", e.target.value)}
+                        placeholder="hh:mm am/pm"
+                      />
+                      <Clock className="absolute right-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
+                    </div>
                   </div>
+                  <div className="space-y-2">
+                    <Label>Timezone</Label>
+                    <Select
+                      value={port.startTimezone}
+                      onValueChange={(value) => updatePortOfCall(port.id, "startTimezone", value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {timezones.map((tz) => (
+                          <SelectItem key={tz.value} value={tz.value}>
+                            {tz.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* End Date and Time */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label>End Date</Label>
+                    <div className="relative">
+                      <Input
+                        type="date"
+                        value={port.endDate}
+                        onChange={(e) => updatePortOfCall(port.id, "endDate", e.target.value)}
+                        placeholder="mm/dd/yyyy"
+                      />
+                      <Calendar className="absolute right-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>End Time</Label>
+                    <div className="relative">
+                      <Input
+                        type="time"
+                        value={port.endTime}
+                        onChange={(e) => updatePortOfCall(port.id, "endTime", e.target.value)}
+                        placeholder="hh:mm am/pm"
+                      />
+                      <Clock className="absolute right-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Timezone</Label>
+                    <Select
+                      value={port.endTimezone}
+                      onValueChange={(value) => updatePortOfCall(port.id, "endTimezone", value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {timezones.map((tz) => (
+                          <SelectItem key={tz.value} value={tz.value}>
+                            {tz.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Address */}
+                <div className="space-y-2">
+                  <Label>Enter Address</Label>
+                  <Input
+                    value={port.address}
+                    onChange={(e) => updatePortOfCall(port.id, "address", e.target.value)}
+                    placeholder="Port address"
+                  />
                 </div>
               </div>
             ))}
+
+            {/* Add Port Button */}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={addPortOfCall}
+              className="flex items-center gap-2 w-full"
+            >
+              <Plus className="h-4 w-4" />
+              Add a Port
+            </Button>
           </div>
 
           {/* Ending Port Section */}
