@@ -1,0 +1,93 @@
+
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { 
+  Car, 
+  Music, 
+  Ship, 
+  Navigation, 
+  Anchor, 
+  Map, 
+  Users, 
+  FileText, 
+  ParkingCircle, 
+  Train, 
+  Utensils, 
+  Theater, 
+  Camera,
+  Bus
+} from "lucide-react";
+
+interface AddPlanModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  tripId: string;
+}
+
+const planTypes = [
+  { id: "car-rental", label: "Car Rental", icon: Car },
+  { id: "concert", label: "Concert", icon: Music },
+  { id: "cruise", label: "Cruise", icon: Ship },
+  { id: "directions", label: "Directions", icon: Navigation },
+  { id: "ferry", label: "Ferry", icon: Anchor },
+  { id: "map", label: "Map", icon: Map },
+  { id: "meeting", label: "Meeting", icon: Users },
+  { id: "note", label: "Note", icon: FileText },
+  { id: "parking", label: "Parking", icon: ParkingCircle },
+  { id: "rail", label: "Rail", icon: Train },
+  { id: "restaurant", label: "Restaurant", icon: Utensils },
+  { id: "theater", label: "Theater", icon: Theater },
+  { id: "tour", label: "Tour", icon: Camera },
+  { id: "transportation", label: "Transportation", icon: Bus },
+];
+
+export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) {
+  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+
+  const handlePlanSelect = (planId: string) => {
+    setSelectedPlan(planId);
+    // Here you can add logic to handle the selected plan
+    console.log(`Selected plan: ${planId} for trip: ${tripId}`);
+    // For now, just close the modal
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Add to Trip</DialogTitle>
+        </DialogHeader>
+        
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4">
+          {planTypes.map((plan) => {
+            const IconComponent = plan.icon;
+            return (
+              <Card 
+                key={plan.id}
+                className="cursor-pointer hover:shadow-md transition-shadow border-2 hover:border-primary/20"
+                onClick={() => handlePlanSelect(plan.id)}
+              >
+                <CardContent className="p-4 flex items-center space-x-3">
+                  <IconComponent className="h-5 w-5 text-primary flex-shrink-0" />
+                  <span className="text-sm font-medium truncate">{plan.label}</span>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+
+        <div className="flex justify-end pt-4 border-t">
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

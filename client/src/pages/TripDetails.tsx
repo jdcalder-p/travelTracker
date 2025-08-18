@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { ArrowLeft, MapPin, Calendar, FileText, Edit, Trash2, ExternalLink, Globe } from "lucide-react";
+import { ArrowLeft, MapPin, Calendar, FileText, Edit, Trash2, ExternalLink, Globe, Plus } from "lucide-react";
 import { useState } from "react";
 import { TripModal } from "@/components/TripModal";
+import { AddPlanModal } from "@/components/AddPlanModal";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -64,6 +65,7 @@ export default function TripDetails() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [addPlanModalOpen, setAddPlanModalOpen] = useState(false);
 
   const { data: trip, isLoading, error } = useQuery<Trip>({
     queryKey: ["/api/trips", id],
@@ -205,6 +207,13 @@ export default function TripDetails() {
         {/* Action Buttons */}
         <div className="flex justify-end gap-2 mb-6">
           <Button
+            onClick={() => setAddPlanModalOpen(true)}
+            className="bg-primary hover:bg-primary/90"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add to Trip
+          </Button>
+          <Button
             variant="outline"
             onClick={handleEdit}
           >
@@ -301,6 +310,13 @@ export default function TripDetails() {
         open={modalOpen}
         onOpenChange={handleModalClose}
         trip={trip}
+      />
+
+      {/* Add Plan Modal */}
+      <AddPlanModal
+        open={addPlanModalOpen}
+        onOpenChange={setAddPlanModalOpen}
+        tripId={trip.id}
       />
 
       {/* Delete Confirmation Dialog */}
