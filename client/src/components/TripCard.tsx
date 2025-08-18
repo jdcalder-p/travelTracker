@@ -289,9 +289,8 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
   };
 
   const handleItineraryModalClose = (open: boolean) => {
-    // Only close if explicitly set to false (user clicked cancel or X)
+    setShowItineraryModal(open);
     if (!open) {
-      setShowItineraryModal(false);
       setEditingItineraryItem(null);
     }
   };
