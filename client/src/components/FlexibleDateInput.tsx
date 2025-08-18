@@ -159,7 +159,7 @@ export function FlexibleDateInput({
       )}
       {isValid && inputValue && parseResult.normalized && (
         <p className="text-xs text-slate-500 mt-1">
-          Parsed as: {parseResult.normalized.toLocaleDateString('en-US', { 
+          Will be saved as: {parseResult.normalized.toLocaleDateString('en-US', { 
             year: 'numeric', 
             month: 'short',
             day: 'numeric'

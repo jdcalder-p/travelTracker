@@ -4,58 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, FileText, Edit, Trash2, Plus, ExternalLink } from "lucide-react";
+import { formatDateWithPrecision } from "@/lib/dateUtils";
 import type { Trip } from "@shared/schema";
-
-// Helper function to format dates based on precision
-function formatDateWithPrecision(dateStr: string | null, precision: string | null): string {
-  if (!dateStr) return "";
-  
-  try {
-    let date: Date;
-    
-    if (precision === "year") {
-      // For year only, use January 1st of that year
-      date = new Date(`${dateStr}-01-01`);
-      return date.toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'short', 
-        day: 'numeric' 
-      });
-    } else if (precision === "month-year") {
-      // Handle various month-year formats
-      if (dateStr.includes("/")) {
-        // Format like "01/2024"
-        const [month, year] = dateStr.split("/");
-        date = new Date(parseInt(year), parseInt(month) - 1, 1);
-      } else {
-        // Format like "January 2024"
-        date = new Date(dateStr);
-      }
-      return date.toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'short', 
-        day: 'numeric' 
-      });
-    } else {
-      // Full date
-      date = new Date(dateStr);
-      if (!isNaN(date.getTime())) {
-        return date.toLocaleDateString('en-US', { 
-          year: 'numeric', 
-          month: 'short', 
-          day: 'numeric' 
-        });
-      }
-    }
-  } catch (error) {
-    // Fallback for any parsing issues
-  }
-  
-  return dateStr; // Fallback to original string
-}
-
-
-
 const statusColors = {
   Past: "bg-green-500",
   Upcoming: "bg-blue-500",

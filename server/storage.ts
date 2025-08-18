@@ -10,58 +10,43 @@ import {
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
 
-// Helper function to normalize flexible date strings to Date objects
-function parseFlexibleDate(dateStr: string): Date | null {
-  if (!dateStr?.trim()) return null;
+// Helper function to normalize flexible date strings to standardized format and Date objects
+function normalizeFlexibleDate(dateStr: string | null, precision: string | null): Date | null {
+  if (!dateStr) return null;
 
   const trimmed = dateStr.trim();
 
-  // Year only (e.g., "2024")
-  if (/^\d{4}$/.test(trimmed)) {
+  if (precision === "year") {
     const year = parseInt(trimmed);
     if (year >= 1900 && year <= 2100) {
       return new Date(year, 0, 1); // January 1st of that year
     }
   }
 
-  // Month/Year patterns
-  const monthYearPatterns = [
-    /^(\w+)\s+(\d{4})$/, // "January 2024"
-    /^(\d{1,2})\/(\d{4})$/, // "01/2024"
-  ];
-
-  for (const pattern of monthYearPatterns) {
-    const match = trimmed.match(pattern);
-    if (match) {
-      const [, monthStr, yearStr] = match;
-      const year = parseInt(yearStr);
-
-      let month: number;
-      if (/^\d+$/.test(monthStr)) {
-        month = parseInt(monthStr) - 1; // Convert to 0-based month
-      } else {
-        // Try to parse month name
-        const monthNames = [
-          'january', 'february', 'march', 'april', 'may', 'june',
-          'july', 'august', 'september', 'october', 'november', 'december'
-        ];
-        const shortMonthNames = [
-          'jan', 'feb', 'mar', 'apr', 'may', 'jun',
-          'jul', 'aug', 'sep', 'oct', 'nov', 'dec'
-        ];
-
-        const monthIndex = monthNames.findIndex(name => 
-          name.startsWith(monthStr.toLowerCase())
-        );
-        const shortMonthIndex = shortMonthNames.findIndex(name => 
-          name === monthStr.toLowerCase()
-        );
-
-        month = monthIndex !== -1 ? monthIndex : shortMonthIndex;
+  if (precision === "month-year") {
+    // Handle various month-year formats
+    if (trimmed.includes("/")) {
+      // Format like "01/2024"
+      const [month, year] = trimmed.split("/");
+      const monthNum = parseInt(month) - 1; // Convert to 0-based month
+      const yearNum = parseInt(year);
+      if (monthNum >= 0 && monthNum <= 11 && yearNum >= 1900 && yearNum <= 2100) {
+        return new Date(yearNum, monthNum, 1);
       }
-
-      if (month >= 0 && month <= 11 && year >= 1900 && year <= 2100) {
-        return new Date(year, month, 1);
+    } else {
+      // Format like "January 2024"
+      const monthNames = [
+        'january', 'february', 'march', 'april', 'may', 'june',
+        'july', 'august', 'september', 'october', 'november', 'december'
+      ];
+      const parts = trimmed.split(' ');
+      if (parts.length === 2) {
+        const monthName = parts[0].toLowerCase();
+        const year = parseInt(parts[1]);
+        const month = monthNames.findIndex(name => name.startsWith(monthName));
+        if (month >= 0 && month <= 11 && year >= 1900 && year <= 2100) {
+          return new Date(year, month, 1);
+        }
       }
     }
   }
@@ -73,6 +58,21 @@ function parseFlexibleDate(dateStr: string): Date | null {
   }
 
   return null;
+}
+
+// Helper function to standardize date storage format
+function standardizeDateFormat(dateStr: string | null, precision: string | null): string | null {
+  if (!dateStr) return null;
+
+  const date = normalizeFlexibleDate(dateStr, precision);
+  if (!date) return dateStr; // Return original if can't parse
+
+  // Always format as "Jan 15, 2025" format for storage
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
 }
 
 // Interface for storage operations
@@ -124,44 +124,35 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createTrip(userId: string, trip: InsertTrip): Promise<Trip> {
-    // Parse and normalize dates
-    const startDateNormalized = trip.startDate ? parseFlexibleDate(trip.startDate) : null;
-    const endDateNormalized = trip.endDate ? parseFlexibleDate(trip.endDate) : null;
+    const tripData = {
+      ...trip,
+      userId,
+      startDate: standardizeDateFormat(trip.startDate, trip.startDatePrecision),
+      endDate: standardizeDateFormat(trip.endDate, trip.endDatePrecision),
+      startDateNormalized: normalizeFlexibleDate(trip.startDate, trip.startDatePrecision),
+      endDateNormalized: normalizeFlexibleDate(trip.endDate, trip.endDatePrecision),
+    };
 
-    const [newTrip] = await db
-      .insert(trips)
-      .values({ 
-        ...trip, 
-        userId,
-        startDateNormalized,
-        endDateNormalized 
-      })
-      .returning();
+    const [newTrip] = await db.insert(trips).values(tripData).returning();
     return newTrip;
   }
 
-  async updateTrip(userId: string, tripId: string, tripData: UpdateTrip): Promise<Trip | undefined> {
-    // Parse and normalize dates if provided
-    const startDateNormalized = tripData.startDate ? parseFlexibleDate(tripData.startDate) : undefined;
-    const endDateNormalized = tripData.endDate ? parseFlexibleDate(tripData.endDate) : undefined;
-
-    const updateData: any = { 
-      ...tripData, 
-      updatedAt: new Date() 
+  async updateTrip(userId: string, tripId: string, trip: UpdateTrip): Promise<Trip | undefined> {
+    const updateData = {
+      ...trip,
+      updatedAt: new Date(),
+      startDate: trip.startDate ? standardizeDateFormat(trip.startDate, trip.startDatePrecision) : undefined,
+      endDate: trip.endDate ? standardizeDateFormat(trip.endDate, trip.endDatePrecision) : undefined,
+      startDateNormalized: trip.startDate ? normalizeFlexibleDate(trip.startDate, trip.startDatePrecision) : undefined,
+      endDateNormalized: trip.endDate ? normalizeFlexibleDate(trip.endDate, trip.endDatePrecision) : undefined,
     };
-
-    if (startDateNormalized !== undefined) {
-      updateData.startDateNormalized = startDateNormalized;
-    }
-    if (endDateNormalized !== undefined) {
-      updateData.endDateNormalized = endDateNormalized;
-    }
 
     const [updatedTrip] = await db
       .update(trips)
       .set(updateData)
       .where(and(eq(trips.id, tripId), eq(trips.userId, userId)))
       .returning();
+
     return updatedTrip;
   }
 

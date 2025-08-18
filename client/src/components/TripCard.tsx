@@ -10,10 +10,10 @@ import type { Trip } from "@shared/schema";
 // Helper function to format dates based on precision
 function formatDateWithPrecision(dateStr: string | null, precision: string | null): string {
   if (!dateStr) return "";
-  
+
   try {
     let date: Date;
-    
+
     if (precision === "year") {
       // For year only, use January 1st of that year
       date = new Date(`${dateStr}-01-01`);
@@ -51,17 +51,17 @@ function formatDateWithPrecision(dateStr: string | null, precision: string | nul
   } catch (error) {
     // Fallback for any parsing issues
   }
-  
+
   return dateStr; // Fallback to original string
 }
 
 // Helper function to format dates in MM/YY format for mobile
 function formatDateMobile(dateStr: string | null, precision: string | null): string {
   if (!dateStr) return "";
-  
+
   try {
     let date: Date;
-    
+
     if (precision === "year") {
       // For year only, use January 1st of that year
       date = new Date(`${dateStr}-01-01`);
@@ -78,7 +78,7 @@ function formatDateMobile(dateStr: string | null, precision: string | null): str
       // Full date
       date = new Date(dateStr);
     }
-    
+
     if (!isNaN(date.getTime())) {
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const year = String(date.getFullYear()).slice(-2);
@@ -87,7 +87,7 @@ function formatDateMobile(dateStr: string | null, precision: string | null): str
   } catch (error) {
     // Fallback for any parsing issues
   }
-  
+
   return dateStr;
 }
 
@@ -148,7 +148,7 @@ function getCountryAbbreviation(country: string): string {
     "Bolivia": "BO",
     "Venezuela": "VE"
   };
-  
+
   return countryMap[country] || country;
 }
 
@@ -177,7 +177,7 @@ const statusBadgeColors = {
 // Beautiful travel images for different destinations
 const getImageForDestination = (city: string, country: string): string => {
   const destination = `${city}, ${country}`.toLowerCase();
-  
+
   if (destination.includes("paris") || destination.includes("france")) {
     return "https://images.unsplash.com/photo-1502602898536-47ad22581b52?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
   } else if (destination.includes("tokyo") || destination.includes("japan")) {
@@ -197,7 +197,7 @@ const getImageForDestination = (city: string, country: string): string => {
   } else if (destination.includes("barcelona") || destination.includes("spain")) {
     return "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
   } else if (destination.includes("bali") || destination.includes("indonesia")) {
-    return "https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
+    return "https://images.unsplash.com/photo-1537953773345-d1d2d0d0d0f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
   } else {
     // Default beautiful travel image
     return "https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400";
@@ -223,12 +223,12 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
     if (!isMobile || !isDragging.current) return;
     const currentX = e.touches[0].clientX;
     const diff = currentX - startX.current;
-    
+
     // Limit swipe distance
     const maxSwipe = 100;
     const clampedDiff = Math.max(-maxSwipe, Math.min(maxSwipe, diff));
     setSwipeOffset(clampedDiff);
-    
+
     // Show action hints
     if (clampedDiff > 30) {
       setIsActionVisible('edit');
@@ -242,14 +242,14 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
   const handleTouchEnd = () => {
     if (!isMobile || !isDragging.current) return;
     isDragging.current = false;
-    
+
     // Trigger action if swiped far enough
     if (swipeOffset > 60) {
       onEdit(trip);
     } else if (swipeOffset < -60) {
       onDelete(trip);
     }
-    
+
     // Reset
     setSwipeOffset(0);
     setIsActionVisible(null);
@@ -263,7 +263,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
       tripCountryCode: trip.countryCode || 'US',
       ...(editingItem && { editingItemId: editingItem.id })
     });
-    
+
     const url = `${window.location.origin}/?${params.toString()}`;
     const features = 'width=800,height=700,scrollbars=yes,resizable=yes,toolbar=no,menubar=no,location=no';
     window.open(url, 'itineraryModal', features);
@@ -284,7 +284,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
             >
               <Edit className="h-5 w-5 text-white" />
             </div>
-            
+
             {/* Delete action background (left swipe) */}
             <div 
               className={`absolute inset-y-0 right-0 bg-red-500 flex items-center justify-end pr-4 transition-opacity duration-200 ${
@@ -296,7 +296,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
             </div>
           </>
         )}
-        
+
         <Card 
           ref={cardRef}
           className="overflow-hidden hover:shadow-md transition-shadow relative"
@@ -328,7 +328,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
                     title={trip.status}
                   />
                 </div>
-                
+
                 {/* Second line: Address, state, and country */}
                 <div className="flex items-center gap-1 text-sm text-slate-600">
                   {trip.address && (
@@ -350,7 +350,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
                   )}
                 </div>
               </div>
-              
+
               <div className={`flex items-center gap-2 shrink-0 ml-4 ${isMobile ? 'hidden' : ''}`} onClick={(e) => e.stopPropagation()}>
                 {trip.status !== "Lived" && (
                   <Button
@@ -415,12 +415,12 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
           </Badge>
         </div>
       </div>
-      
+
       <CardContent className="p-4">
         <h3 className="font-semibold text-lg text-slate-800 mb-2 line-clamp-1">
           {trip.title}
         </h3>
-        
+
         <div className="space-y-1 text-sm text-slate-600 mb-4">
           <div>
             <span className="truncate">
@@ -462,7 +462,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
             </div>
           )}
         </div>
-        
+
         {trip.status !== "Lived" && (
           <div className="flex justify-center mb-3">
             <Button
