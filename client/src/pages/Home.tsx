@@ -8,7 +8,6 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Globe, Calendar, CheckCircle, Lightbulb, Plus, LogOut, User, Grid3X3, List } from "lucide-react";
 import { TripModal } from "@/components/TripModal";
 import { TripCard } from "@/components/TripCard";
-import { TripDetailsModal } from "@/components/TripDetailsModal";
 import { SignUpModal } from "@/components/SignUpModal";
 import { ProfileModal } from "@/components/ProfileModal";
 import { useAuth } from "@/hooks/useAuth";
@@ -31,8 +30,6 @@ export default function Home() {
   const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
   const [signUpModalOpen, setSignUpModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-  const [viewingTrip, setViewingTrip] = useState<Trip | null>(null);
   const [viewMode, setViewMode] = useState<"card" | "list">("card");
 
   // Redirect to home if not authenticated
@@ -115,19 +112,9 @@ export default function Home() {
     setModalOpen(true);
   };
 
-  const handleViewDetails = (trip: Trip) => {
-    setViewingTrip(trip);
-    setDetailsModalOpen(true);
-  };
-
   const handleModalClose = () => {
     setModalOpen(false);
     setEditingTrip(null);
-  };
-
-  const handleDetailsModalClose = () => {
-    setDetailsModalOpen(false);
-    setViewingTrip(null);
   };
 
   const confirmDelete = () => {
@@ -400,7 +387,6 @@ export default function Home() {
                   trip={trip}
                   onEdit={handleEditTrip}
                   onDelete={handleDeleteTrip}
-                  onViewDetails={handleViewDetails}
                 />
               ))}
             </div>
@@ -412,7 +398,6 @@ export default function Home() {
                   trip={trip}
                   onEdit={handleEditTrip}
                   onDelete={handleDeleteTrip}
-                  onViewDetails={handleViewDetails}
                   viewMode="list"
                 />
               ))}
@@ -459,21 +444,6 @@ export default function Home() {
       <ProfileModal
         open={profileModalOpen}
         onOpenChange={setProfileModalOpen}
-      />
-
-      {/* Trip Details Modal */}
-      <TripDetailsModal
-        open={detailsModalOpen}
-        onOpenChange={handleDetailsModalClose}
-        trip={viewingTrip}
-        onEdit={(trip) => {
-          setDetailsModalOpen(false);
-          handleEditTrip(trip);
-        }}
-        onDelete={(trip) => {
-          setDetailsModalOpen(false);
-          handleDeleteTrip(trip);
-        }}
       />
 
       {/* Delete Confirmation Dialog */}

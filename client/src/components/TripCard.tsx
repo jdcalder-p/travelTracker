@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, MoreVertical, Edit, Trash2, ExternalLink, Calendar, FileText, MapIcon, Plus } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useLocation } from "wouter";
 import { useState, useRef } from "react";
 import type { Trip } from "@shared/schema";
 
@@ -156,7 +157,6 @@ interface TripCardProps {
   trip: Trip;
   onEdit: (trip: Trip) => void;
   onDelete: (trip: Trip) => void;
-  onViewDetails: (trip: Trip) => void;
   viewMode?: "card" | "list";
 }
 
@@ -209,9 +209,10 @@ const getImageForDestination = (city: string, country: string, customImageUrl?: 
   }
 };
 
-export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "card" }: TripCardProps) {
+export function TripCard({ trip, onEdit, onDelete, viewMode = "card" }: TripCardProps) {
   const backgroundImage = getImageForDestination(trip.city, trip.country, trip.imageUrl);
   const isMobile = useIsMobile();
+  const [, setLocation] = useLocation();
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isActionVisible, setIsActionVisible] = useState<'edit' | 'delete' | null>(null);
   const startX = useRef(0);
@@ -299,7 +300,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
-          <CardContent className="p-4 cursor-pointer" onClick={() => onViewDetails(trip)}>
+          <CardContent className="p-4 cursor-pointer" onClick={() => setLocation(`/trip/${trip.id}`)}>
             <div className="flex items-start justify-between">
               <div className="flex-1 min-w-0">
                 {/* First line: Date, title, and status circle */}
@@ -364,7 +365,7 @@ export function TripCard({ trip, onEdit, onDelete, onViewDetails, viewMode = "ca
   }
 
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer" onClick={() => onViewDetails(trip)}>
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setLocation(`/trip/${trip.id}`)}>
       <div 
         className="h-48 bg-cover bg-center relative"
         style={{ backgroundImage: `url(${backgroundImage})` }}
