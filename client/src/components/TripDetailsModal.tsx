@@ -82,6 +82,9 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+        <DialogHeader className="sr-only">
+          <DialogTitle>{trip.title}</DialogTitle>
+        </DialogHeader>
         {/* Hero Image */}
         <div
           className="h-64 bg-cover bg-center relative"
@@ -103,30 +106,29 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
             </div>
           </div>
 
+          </div>
+
+        <div className="p-6">
           {/* Action Buttons */}
-          <div className="absolute top-6 right-6 flex gap-2">
+          <div className="flex justify-end gap-2 mb-6">
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               onClick={() => onEdit(trip)}
-              className="bg-white/20 backdrop-blur-sm text-white border-white/30 hover:bg-white/30"
             >
               <Edit className="h-4 w-4 mr-2" />
               Edit
             </Button>
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               onClick={() => onDelete(trip)}
-              className="bg-red-500/20 backdrop-blur-sm text-white border-red-300/30 hover:bg-red-500/30"
+              className="text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
             >
               <Trash2 className="h-4 w-4 mr-2" />
               Delete
             </Button>
           </div>
-        </div>
-
-        <div className="p-6">
           {/* Basic Information */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             {/* Dates */}
