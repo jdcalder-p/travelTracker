@@ -66,7 +66,11 @@ export default function TripDetails() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   const { data: trip, isLoading, error } = useQuery<Trip>({
-    queryKey: [`/api/trips/${id}`],
+    queryKey: ["/api/trips", id],
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/trips/${id}`);
+      return response;
+    },
     retry: false,
   });
 
