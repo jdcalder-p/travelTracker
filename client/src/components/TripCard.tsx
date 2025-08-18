@@ -5,9 +5,9 @@ import { MapPin, MoreVertical, Edit, Trash2, ExternalLink, Calendar, FileText, M
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useState, useRef } from "react";
-import type { Trip } from "@shared/schema";
-import { ItineraryItemModal } from "./itinerary-item-modal"; // Assuming this path
-import { useUpdateTrip } from "@/api/trips"; // Assuming this path for mutation
+import type { Trip, ItineraryItem } from "@shared/schema";
+import { ItineraryItemModal } from "./ItineraryItemModal";
+import { useUpdateTrip } from "@/api/trips";
 
 // Helper function to format dates based on precision
 function formatDateWithPrecision(dateStr: string | null, precision: string | null): string {

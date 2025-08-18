@@ -74,7 +74,7 @@ export const trips = pgTable("trips", {
   endDateNormalized: timestamp("end_date_normalized"), // Normalized date for sorting/filtering
   notes: text("notes"), // Freeform text notes about the trip
   imageUrl: text("image_url"), // Custom uploaded image URL
-  itinerary: jsonb("itinerary").default([]), // Array of itinerary items
+  itinerary: jsonb("itinerary").$type<ItineraryItem[]>().default([]), // Array of itinerary items
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
