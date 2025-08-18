@@ -1,10 +1,10 @@
-
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CarRentalModal } from "./CarRentalModal";
 import { ConcertModal } from "./ConcertModal";
+import { CruiseModal } from "./CruiseModal";
 import { 
   Car, 
   Music, 
@@ -49,16 +49,20 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [carRentalModalOpen, setCarRentalModalOpen] = useState(false);
   const [concertModalOpen, setConcertModalOpen] = useState(false);
+  const [cruiseModalOpen, setCruiseModalOpen] = useState(false);
 
   const handlePlanSelect = (planId: string) => {
     setSelectedPlan(planId);
-    
+
     if (planId === "car-rental") {
       onOpenChange(false);
       setCarRentalModalOpen(true);
     } else if (planId === "concert") {
       onOpenChange(false);
       setConcertModalOpen(true);
+    } else if (planId === "cruise") {
+      onOpenChange(false);
+      setCruiseModalOpen(true);
     } else {
       // Here you can add logic to handle other plan types
       console.log(`Selected plan: ${planId} for trip: ${tripId}`);
@@ -73,7 +77,7 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
         <DialogHeader>
           <DialogTitle>Add to Trip</DialogTitle>
         </DialogHeader>
-        
+
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4">
           {planTypes.map((plan) => {
             const IconComponent = plan.icon;
@@ -101,16 +105,22 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
           </Button>
         </div>
       </DialogContent>
-      
+
       <CarRentalModal
         open={carRentalModalOpen}
         onOpenChange={setCarRentalModalOpen}
         tripId={tripId}
       />
-      
+
       <ConcertModal
         open={concertModalOpen}
         onOpenChange={setConcertModalOpen}
+        tripId={tripId}
+      />
+
+      <CruiseModal
+        open={cruiseModalOpen}
+        onOpenChange={setCruiseModalOpen}
         tripId={tripId}
       />
     </Dialog>
