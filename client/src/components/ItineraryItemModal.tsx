@@ -4,10 +4,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CountrySelect } from "./CountrySelect";
 import { StateSelect } from "./StateSelect";
 import { FlexibleDateInput, type DatePrecision } from "./FlexibleDateInput";
 import type { ItineraryItem } from "@shared/schema";
+
+const ITINERARY_TYPES = [
+  { value: "hotel", label: "🏨 Hotel" },
+  { value: "airline", label: "✈️ Flight" },
+  { value: "train", label: "🚂 Train" },
+  { value: "car", label: "🚗 Car Rental" },
+  { value: "activity", label: "🎯 Activity" },
+  { value: "restaurant", label: "🍴 Restaurant" },
+  { value: "attraction", label: "🏛️ Attraction" },
+  { value: "transportation", label: "🚌 Transportation" },
+  { value: "other", label: "📝 Other" },
+];
 
 interface ItineraryItemModalProps {
   open: boolean;
@@ -29,6 +42,7 @@ export function ItineraryItemModal({
   const [formData, setFormData] = useState<Partial<ItineraryItem>>(() => 
     item || {
       title: "",
+      type: "activity",
       city: "",
       country: defaultCountry,
       countryCode: defaultCountryCode,
@@ -54,6 +68,7 @@ export function ItineraryItemModal({
     const itemToSave: ItineraryItem = {
       id: formData.id || generateId(),
       title: formData.title.trim(),
+      type: formData.type || "activity",
       city: formData.city.trim(),
       country: formData.country.trim(),
       countryCode: formData.countryCode || "",
@@ -72,6 +87,7 @@ export function ItineraryItemModal({
     // Reset form for next time
     setFormData({
       title: "",
+      type: "activity",
       city: "",
       country: defaultCountry,
       countryCode: defaultCountryCode,
@@ -119,6 +135,7 @@ export function ItineraryItemModal({
     // Reset form data to original item or defaults
     setFormData(item || {
       title: "",
+      type: "activity",
       city: "",
       country: defaultCountry,
       countryCode: defaultCountryCode,
@@ -145,17 +162,39 @@ export function ItineraryItemModal({
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Title */}
-          <div>
-            <Label htmlFor="item-title">
-              Title <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="item-title"
-              value={formData.title || ""}
-              onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-              placeholder="e.g., Visit the Colosseum"
-            />
+          {/* Title and Type */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="md:col-span-2">
+              <Label htmlFor="item-title">
+                Title <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="item-title"
+                value={formData.title || ""}
+                onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                placeholder="e.g., Visit the Colosseum"
+              />
+            </div>
+            <div>
+              <Label htmlFor="item-type">
+                Type <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={formData.type || "activity"}
+                onValueChange={(value) => setFormData(prev => ({ ...prev, type: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select type..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {ITINERARY_TYPES.map((type) => (
+                    <SelectItem key={type.value} value={type.value}>
+                      {type.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Start Date, End Date */}

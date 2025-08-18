@@ -41,7 +41,14 @@ export function ItineraryItemComponent({ item, onUpdate, onDelete }: ItineraryIt
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
-            <h4 className="font-semibold text-lg">{item.title}</h4>
+            <div className="flex items-center gap-2">
+              <h4 className="font-semibold text-lg">{item.title}</h4>
+              {item.type && (
+                <span className="text-xs px-2 py-1 bg-slate-100 rounded-full text-slate-600">
+                  {item.type}
+                </span>
+              )}
+            </div>
             <div className="flex items-center text-sm text-slate-600">
               <MapPin className="h-3 w-3 mr-1" />
               {item.city}, {item.state && `${item.state}, `}{item.country}

@@ -4,7 +4,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, FileText, Edit, Trash2, Plus, ExternalLink, X } from "lucide-react";
 import { formatDateWithPrecision } from "@/lib/dateUtils";
-import type { Trip } from "@shared/schema";
+import type { Trip, ItineraryItem } from "@shared/schema";
+import { useState } from "react";
+import { useToast } from "@/components/ui/use-toast";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/api";
+import { ItineraryItemModal } from "./ItineraryItemModal"; // Assuming ItineraryItemModal is in a separate file
+
 const statusColors = {
   Past: "bg-green-500",
   Upcoming: "bg-blue-500",
@@ -61,22 +67,64 @@ interface TripDetailsModalProps {
 }
 
 export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }: TripDetailsModalProps) {
+  // ALL hooks must be called before any early returns or conditional logic
+  const [showItineraryModal, setShowItineraryModal] = useState(false);
+  const [editingItineraryItem, setEditingItineraryItem] = useState<ItineraryItem | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const updateTripMutation = useMutation({
+    mutationFn: async (updatedTrip: Partial<Trip>) => {
+      if (!trip) return;
+      const response = await apiRequest("PUT", `/api/trips/${trip.id}`, updatedTrip);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["trips"] });
+      toast({
+        title: "Success",
+        description: "Trip updated successfully",
+      });
+    },
+    onError: (error) => {
+      console.error("Error updating trip:", error);
+      toast({
+        title: "Error",
+        description: "Failed to update trip",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Early return after all hooks are called
   if (!trip) return null;
 
   const backgroundImage = getImageForDestination(trip.city, trip.country, trip.imageUrl);
 
-  const openItineraryModal = (editingItem?: any) => {
-    const params = new URLSearchParams({
-      mode: 'itinerary',
-      tripId: trip.id,
-      tripCountry: trip.country,
-      tripCountryCode: trip.countryCode || 'US',
-      ...(editingItem && { editingItemId: editingItem.id })
+  const handleItinerarySave = (item: ItineraryItem) => {
+    const updatedItinerary = editingItineraryItem
+      ? trip.itinerary?.map((existingItem: ItineraryItem) =>
+          existingItem.id === item.id ? item : existingItem
+        ) || []
+      : [...(trip.itinerary || []), item];
+
+    updateTripMutation.mutate({
+      ...trip,
+      itinerary: updatedItinerary
     });
 
-    const url = `${window.location.origin}/?${params.toString()}`;
-    const features = 'width=800,height=700,scrollbars=yes,resizable=yes,toolbar=no,menubar=no,location=no';
-    window.open(url, 'itineraryModal', features);
+    setShowItineraryModal(false);
+    setEditingItineraryItem(null);
+  };
+
+  const handleItineraryModalClose = () => {
+    setShowItineraryModal(false);
+    setEditingItineraryItem(null);
+  };
+
+  const openItineraryModal = (editingItem?: ItineraryItem) => {
+    setEditingItineraryItem(editingItem || null);
+    setShowItineraryModal(true);
   };
 
   return (
@@ -91,7 +139,7 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
           style={{ backgroundImage: `url(${backgroundImage})` }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-          
+
           {/* Close Button */}
           <DialogClose asChild>
             <Button
@@ -103,7 +151,7 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
               <span className="sr-only">Close</span>
             </Button>
           </DialogClose>
-          
+
           <div className="absolute bottom-6 left-6">
             <Badge
               className={`${statusColors[trip.status as keyof typeof statusColors]} text-white text-sm px-3 py-1 mb-2`}
@@ -241,10 +289,10 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
 
                 {trip.itinerary && trip.itinerary.length > 0 ? (
                   <div className="space-y-3">
-                    {trip.itinerary.map((item: any, index: number) => (
+                    {trip.itinerary.map((item: ItineraryItem, index: number) => (
                       <div
                         key={item.id || index}
-                        className="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 transition-colors"
+                        className="group flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 transition-colors"
                       >
                         <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
                           <span className="text-sm font-medium text-primary">{index + 1}</span>
@@ -281,6 +329,15 @@ export function TripDetailsModal({ trip, open, onOpenChange, onEdit, onDelete }:
           )}
         </div>
       </DialogContent>
+      <ItineraryItemModal
+        isOpen={showItineraryModal}
+        onClose={handleItineraryModalClose}
+        item={editingItineraryItem}
+        onSave={handleItinerarySave}
+        tripId={trip.id}
+        tripCountry={trip.country}
+        tripCountryCode={trip.countryCode || 'US'}
+      />
     </Dialog>
   );
 }
