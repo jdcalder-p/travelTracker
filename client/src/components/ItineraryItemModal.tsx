@@ -280,7 +280,7 @@ export function ItineraryItemModal({
               {item ? "Update Item" : "Add Item"}
             </Button>
           </div>
-          </div>
+        </div>
         </form>
       </DialogContent>
     </Dialog>
