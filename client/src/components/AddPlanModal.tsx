@@ -12,6 +12,7 @@ import { MeetingModal } from "./MeetingModal";
 import { ParkingModal } from "./ParkingModal";
 import { RailModal } from "./RailModal";
 import { RestaurantModal } from "./RestaurantModal";
+import { TheaterModal } from "./TheaterModal";
 import { 
   Car, 
   Music, 
@@ -64,6 +65,7 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
   const [parkingModalOpen, setParkingModalOpen] = useState(false);
   const [railModalOpen, setRailModalOpen] = useState(false);
   const [restaurantModalOpen, setRestaurantModalOpen] = useState(false);
+  const [theaterModalOpen, setTheaterModalOpen] = useState(false);
 
   const handlePlanSelect = (planId: string) => {
     setSelectedPlan(planId);
@@ -98,6 +100,9 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
     } else if (planId === "restaurant") {
       onOpenChange(false);
       setRestaurantModalOpen(true);
+    } else if (planId === "theater") {
+      onOpenChange(false);
+      setTheaterModalOpen(true);
     }
     else {
       // Here you can add logic to handle other plan types
@@ -199,6 +204,12 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
       <RestaurantModal
         open={restaurantModalOpen}
         onOpenChange={setRestaurantModalOpen}
+        tripId={tripId}
+      />
+
+      <TheaterModal
+        open={theaterModalOpen}
+        onOpenChange={setTheaterModalOpen}
         tripId={tripId}
       />
     </Dialog>
