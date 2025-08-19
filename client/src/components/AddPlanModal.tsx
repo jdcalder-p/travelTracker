@@ -16,6 +16,7 @@ import { TheaterModal } from "./TheaterModal";
 import { TourModal } from "./TourModal";
 import { TransportationModal } from "./TransportationModal";
 import { ActivityModal } from "./ActivityModal";
+import { LodgingModal } from "./LodgingModal";
 import { 
   Car, 
   Music, 
@@ -31,7 +32,8 @@ import {
   Theater, 
   Camera,
   Bus,
-  Calendar
+  Calendar,
+  Hotel
 } from "lucide-react";
 
 interface AddPlanModalProps {
@@ -47,6 +49,7 @@ const planTypes = [
   { id: "cruise", label: "Cruise", icon: Ship },
   { id: "directions", label: "Directions", icon: Navigation },
   { id: "ferry", label: "Ferry", icon: Anchor },
+  { id: "lodging", label: "Lodging", icon: Hotel },
   { id: "map", label: "Map", icon: Map },
   { id: "meeting", label: "Meeting", icon: Users },
   { id: "note", label: "Note", icon: FileText },
@@ -74,6 +77,7 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
   const [theaterModalOpen, setTheaterModalOpen] = useState(false);
   const [tourModalOpen, setTourModalOpen] = useState(false);
   const [transportationModalOpen, setTransportationModalOpen] = useState(false);
+  const [lodgingModalOpen, setLodgingModalOpen] = useState(false);
 
   const handlePlanSelect = (planId: string) => {
     setSelectedPlan(planId);
@@ -120,6 +124,9 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
     } else if (planId === "transportation") {
       onOpenChange(false);
       setTransportationModalOpen(true);
+    } else if (planId === "lodging") {
+      onOpenChange(false);
+      setLodgingModalOpen(true);
     }
     else {
       // Here you can add logic to handle other plan types
@@ -245,6 +252,12 @@ export function AddPlanModal({ open, onOpenChange, tripId }: AddPlanModalProps) 
       <ActivityModal
         open={activityModalOpen}
         onOpenChange={setActivityModalOpen}
+        tripId={tripId}
+      />
+
+      <LodgingModal
+        open={lodgingModalOpen}
+        onOpenChange={setLodgingModalOpen}
         tripId={tripId}
       />
     </Dialog>
